@@ -16,6 +16,31 @@
   <script src="./assets/chart.umd.js"></script>
 
   <style>
+    .la-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #1e293b;border-radius:12px;}
+    .la-table{border-collapse:separate;border-spacing:0;width:100%;min-width:980px;font-size:12px;}
+    .la-table.la-narrow{min-width:620px;}
+    .la-table th{position:sticky;top:0;background:#0b1222;color:#94a3b8;font-weight:600;text-align:left;padding:8px 8px;border-bottom:1px solid #334155;white-space:nowrap;}
+    .la-table th.la-sort{cursor:pointer;user-select:none;}
+    .la-table th.la-sort:hover{color:#e2e8f0;}
+    .la-table th small{display:block;font-weight:400;color:#64748b;font-size:10px;}
+    .la-table td{padding:6px 8px;border-bottom:1px solid #1e293b;vertical-align:middle;white-space:nowrap;}
+    .la-table tr:hover td{background-color:rgba(51,65,85,.25);}
+    .la-table td.la-stick,.la-table th.la-stick{position:sticky;left:0;z-index:2;background:#0f172a;}
+    .la-table th.la-stick{z-index:3;background:#0b1222;}
+    .la-cell{border-radius:8px;padding:4px 7px;line-height:1.25;}
+    .la-main{font-weight:700;color:#f1f5f9;font-variant-numeric:tabular-nums;}
+    .la-sub{font-size:10.5px;color:#94a3b8;font-variant-numeric:tabular-nums;}
+    .la-lift{font-weight:600;margin-left:4px;}
+    .la-star{color:#fbbf24;font-weight:800;margin-left:2px;}
+    .la-num{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;color:#67e8f9;}
+    .la-sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px;border:1px solid #334155;}
+    .la-heat{display:grid;grid-template-columns:22px repeat(10,minmax(0,1fr));gap:3px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;}
+    .la-heat div{text-align:center;padding:5px 0;border-radius:5px;}
+    .la-heat .la-h{color:#64748b;background:none;font-size:10px;}
+    .la-ci{display:inline-block;position:relative;width:90px;height:8px;background:#1e293b;border-radius:4px;vertical-align:middle;}
+    .la-ci i{position:absolute;top:0;height:8px;border-radius:4px;background:rgba(103,232,249,.45);}
+    .la-ci b{position:absolute;top:-2px;width:2px;height:12px;background:#f8fafc;}
+    .la-ci u{position:absolute;top:-3px;width:2px;height:14px;background:#fbbf24;}
     body { font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif; -webkit-text-size-adjust: 100%; }
     html { min-height: 100%; background: #020617; }
     body { padding-top: env(safe-area-inset-top); padding-bottom: max(14px, env(safe-area-inset-bottom)); }
@@ -66,7 +91,7 @@
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">XSMB Predictor Pro</h1>
             <span class="text-xs px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 font-medium">soketqua.vn</span>
-            <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium">v3.4 • cầu 3 kỳ + phân tích lô</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium">v3.5 • cầu 3 kỳ + phân tích lô</span>
           </div>
           <p class="hidden sm:block text-xs text-slate-400">Dự đoán 2 số cuối Giải Đặc Biệt Miền Bắc bằng Tổ hợp Thống kê, Chuỗi Markov & Soi Cầu Ghép Giải</p>
         </div>
@@ -762,16 +787,41 @@
         </div>
         <div id="loAnStatus" class="text-xs text-amber-300 rounded-lg border border-slate-700 bg-slate-950 p-3" aria-live="polite"></div>
       </div>
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between gap-2"><h3 class="font-bold text-white">Hôm sau hay ra lô nào (gộp các số đã chọn)</h3><button id="btnCopyLoAn" class="rounded-lg px-3 py-2 text-xs bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">Sao chép</button></div>
-          <p class="text-xs text-slate-400">% = số lần lô đó về hôm sau / số lần các lô đã chọn về hôm trước. "Thường" = tỉ lệ lô đó về trong một ngày bất kỳ. ×1.5 nghĩa là về nhiều gấp 1,5 lần bình thường.</p>
-          <div id="loAnTop" class="space-y-1.5 text-sm"></div>
+      <div class="grid grid-cols-1 xl:grid-cols-5 gap-4">
+        <div class="xl:col-span-3 bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-white">Hôm sau hay ra lô nào (gộp các số đã chọn)</h3>
+            <div class="flex gap-2 items-center">
+              <select id="loAnRankBy" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white"><option value="p">Xếp theo xác suất</option><option value="z">Xếp theo độ lệch (z)</option></select>
+              <button id="btnCopyLoAn" class="rounded-lg px-3 py-1.5 text-xs bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">Sao chép</button>
+            </div>
+          </div>
+          <div id="loAnTop" class="la-scroll"></div>
         </div>
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div class="xl:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <h3 class="font-bold text-white">Bản đồ nhiệt 00–99 (hôm sau)</h3>
+          <p class="text-xs text-slate-400">Hàng = đầu, cột = đuôi. Màu theo độ lệch so với kỳ vọng: xanh = về nhiều hơn, đỏ = về ít hơn. Ô có viền sáng là lệch có ý nghĩa thống kê (p &lt; 5%).</p>
+          <div id="loAnHeat"></div>
+        </div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="font-bold text-white">Theo dạng số</h3>
-          <p class="text-xs text-slate-400">Rơi = chính số đó về lại; Lộn = đảo 2 chữ số (27 → 72); Bóng = đổi 0↔5, 1↔6, 2↔7, 3↔8, 4↔9 (13 → 68); Đầu/Đuôi/Tổng = số nháy trung bình hôm sau của các lô cùng đầu, cùng đuôi, cùng tổng.</p>
-          <div id="loAnForms" class="text-xs overflow-x-auto"></div>
+          <span class="text-[11px] text-slate-400">Bấm tiêu đề cột để sắp xếp</span>
+        </div>
+        <div id="loAnTestSummary" class="text-xs rounded-lg border border-slate-700 bg-slate-950 p-3 text-slate-300"></div>
+        <div id="loAnForms" class="la-scroll"></div>
+        <div class="la-legend text-[11px] text-slate-400 leading-relaxed">
+          <div class="flex flex-wrap gap-x-4 gap-y-1 items-center">
+            <span><b class="text-slate-200">Cách đọc ô:</b> dòng trên = tỉ lệ thực tế và hệ số so với kỳ vọng (×1,30 = nhiều hơn 30%); dòng dưới = số lần / số mẫu · kỳ vọng.</span>
+          </div>
+          <div class="flex flex-wrap gap-x-4 gap-y-1 items-center mt-1.5">
+            <span><span class="la-sw" style="background:rgba(16,185,129,.55)"></span>cao hơn kỳ vọng, có ý nghĩa</span>
+            <span><span class="la-sw" style="background:rgba(244,63,94,.55)"></span>thấp hơn kỳ vọng, có ý nghĩa</span>
+            <span><span class="la-sw" style="background:rgba(148,163,184,.12)"></span>lệch nhỏ, có thể do ngẫu nhiên</span>
+            <span><b class="text-amber-300">*</b> p &lt; 5% · <b class="text-amber-300">**</b> p &lt; 1% · <b class="text-amber-300">***</b> p &lt; 0,1%</span>
+          </div>
+          <p class="mt-1.5"><b class="text-slate-200">Rơi</b> = chính số đó về lại · <b class="text-slate-200">Lộn</b> = đảo 2 chữ số (27 → 72) · <b class="text-slate-200">Bóng</b> = đổi 0↔5, 1↔6, 2↔7, 3↔8, 4↔9 (13 → 68) · <b class="text-slate-200">Đầu/Đuôi/Tổng</b> = số nháy trung bình hôm sau của 10 lô cùng đầu, cùng đuôi, cùng tổng. p là xác suất gặp mức lệch này nếu kết quả hoàn toàn ngẫu nhiên: càng nhỏ càng khó là trùng hợp. Xét rất nhiều ô cùng lúc thì khoảng 5% số ô sẽ có * dù không có quy luật nào.</p>
         </div>
       </div>
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
@@ -3932,10 +3982,45 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
     // Đã bỏ xiên 3 / xiên 4 theo yêu cầu. Chỉ giữ thống kê đuôi ĐB/G1.
     let xienLatest = { tails: [] };
     let loAnLatest = { top: [], src: [] };
+    let loAnView = { rows: [], sort: { k: 'lo', dir: 1 } };
     const lo2 = n => String(n).padStart(2, '0');
     const loRev = x => (x % 10) * 10 + Math.floor(x / 10);
     const loBong = x => ((Math.floor(x / 10) + 5) % 10) * 10 + ((x % 10) + 5) % 10;
     const loTong = x => (Math.floor(x / 10) + x % 10) % 10;
+
+    // ---- Thống kê: kiểm định nhị thức chính xác, z, khoảng tin cậy Wilson
+    const LF = [0];
+    function logFact(n) { for (let i = LF.length; i <= n; i++) LF[i] = LF[i - 1] + Math.log(i); return LF[n]; }
+    function binomP2(k, n, p) {          // p-value 2 phía: P(gặp kết quả hiếm như vậy hoặc hiếm hơn | ngẫu nhiên)
+      if (!n || p <= 0 || p >= 1) return 1;
+      logFact(n);
+      const lp = Math.log(p), lq = Math.log(1 - p);
+      const pmf = i => Math.exp(LF[n] - LF[i] - LF[n - i] + i * lp + (n - i) * lq);
+      const ref = pmf(k) * (1 + 1e-7);
+      let s = 0;
+      for (let i = 0; i <= n; i++) { const v = pmf(i); if (v <= ref) s += v; }
+      return Math.min(1, s);
+    }
+    function normP2(z) {                 // 2*(1-Φ(|z|))
+      const x = Math.abs(z) / Math.SQRT2, t = 1 / (1 + 0.3275911 * x);
+      const y = t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429)))) * Math.exp(-x * x);
+      return Math.min(1, Math.max(0, y));
+    }
+    function wilson(p, n) {
+      if (!n) return [0, 1];
+      const z = 1.96, d = 1 + z * z / n, c = (p + z * z / (2 * n)) / d, h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d;
+      return [Math.max(0, c - h), Math.min(1, c + h)];
+    }
+    const stars = p => p < 0.001 ? '***' : p < 0.01 ? '**' : p < 0.05 ? '*' : '';
+    const pct = v => (v * 100).toFixed(v >= 0.1 || v === 0 ? 0 : 1) + '%';
+    const fmtP = p => p < 0.001 ? '&lt;0,001' : p.toFixed(p < 0.1 ? 3 : 2).replace('.', ',');
+    const fmtX = v => '×' + v.toFixed(2).replace('.', ',');
+    function heatBg(dir, pval) {         // dir > 0: cao hơn kỳ vọng
+      if (!(pval < 0.05)) return 'rgba(148,163,184,.07)';
+      const a = Math.min(0.62, 0.22 + 0.14 * Math.log10(0.05 / Math.max(pval, 1e-9)));
+      return dir > 0 ? `rgba(16,185,129,${a.toFixed(2)})` : `rgba(244,63,94,${a.toFixed(2)})`;
+    }
+    function liftColor(l, pval) { return pval < 0.05 ? (l > 1 ? '#6ee7b7' : '#fda4af') : '#94a3b8'; }
 
     // Các cặp (hôm trước, hôm sau) liền ngày, đủ 27 giải, trong `limit` kỳ gần nhất
     function loAnPairs(limit) {
@@ -3944,12 +4029,11 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
       for (let i = 1; i < fd.length; i++) if (dmyKey(fd[i].date) - dmyKey(fd[i - 1].date) === 1) pairs.push([fd[i - 1], fd[i]]);
       return pairs;
     }
-
-    // Bộ đếm cộng dồn: thêm từng cặp ngày vào
     function loAnNewAcc() {
       return { N: 0, nX: new Uint32Array(100), M: new Uint32Array(10000), base: new Uint32Array(100),
         dauNext: new Float64Array(100), duoiNext: new Float64Array(100), tongNext: new Float64Array(100),
-        dauAll: new Float64Array(10), duoiAll: new Float64Array(10), tongAll: new Float64Array(10) };
+        dauAll: new Float64Array(10), duoiAll: new Float64Array(10), tongAll: new Float64Array(10),
+        dauSq: new Float64Array(10), duoiSq: new Float64Array(10), tongSq: new Float64Array(10) };
     }
     function loAnAdd(acc, prev, next) {
       const c1 = loCountsOf(prev), c2 = loCountsOf(next);
@@ -3958,7 +4042,10 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
         dau[Math.floor(y / 10)] += c2[y]; duoi[y % 10] += c2[y]; tong[loTong(y)] += c2[y];
         acc.base[y]++;
       }
-      for (let k = 0; k < 10; k++) { acc.dauAll[k] += dau[k]; acc.duoiAll[k] += duoi[k]; acc.tongAll[k] += tong[k]; }
+      for (let k = 0; k < 10; k++) {
+        acc.dauAll[k] += dau[k]; acc.duoiAll[k] += duoi[k]; acc.tongAll[k] += tong[k];
+        acc.dauSq[k] += dau[k] * dau[k]; acc.duoiSq[k] += duoi[k] * duoi[k]; acc.tongSq[k] += tong[k] * tong[k];
+      }
       for (let x = 0; x < 100; x++) if (c1[x]) {
         acc.nX[x]++;
         const row = x * 100;
@@ -3967,49 +4054,78 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
       }
       acc.N++;
     }
-    // Xếp hạng lô hôm sau, gộp theo tập số hôm trước `src`
-    function loAnRank(acc, src) {
+    // Xếp hạng lô hôm sau, gộp theo tập số hôm trước `src`.
+    // K2 = Σ(số lô đã chọn có mặt mỗi ngày)²: dùng để tính phương sai đúng khi nhiều số cùng rơi vào một ngày.
+    function loAnRank(acc, src, K2) {
       let D = 0;
       src.forEach(x => { D += acc.nX[x]; });
+      if (!K2) K2 = D;
       const out = [];
       for (let y = 0; y < 100; y++) {
         let f = 0;
         src.forEach(x => { f += acc.M[x * 100 + y]; });
         const p = D ? f / D : 0, b = acc.N ? acc.base[y] / acc.N : 0;
-        out.push({ y, f, D, p, b, lift: b ? p / b : 0 });
+        const sd = Math.sqrt(b * (1 - b) * K2);
+        const z = sd > 0 ? (f - b * D) / sd : 0;
+        const neff = K2 ? D * D / K2 : 0;
+        const pv = src.length === 1 ? binomP2(f, D, b) : normP2(z);
+        out.push({ y, f, D, p, b, lift: b ? p / b : 0, z, pv, ci: wilson(p, neff) });
       }
       out.sort((u, v) => v.p - u.p || v.lift - u.lift || u.y - v.y);
       return out;
     }
-    // Các dạng của một số x
-    function loAnForms(acc, x) {
+    function rateStat(acc, x, y) {
+      const n = acc.nX[x], k = acc.M[x * 100 + y], b = acc.N ? acc.base[y] / acc.N : 0, p = n ? k / n : 0;
+      return { y, k, n, p, b, lift: b ? p / b : 0, pv: binomP2(k, n, b) };
+    }
+    function meanStat(acc, x, grp) {
       const n = acc.nX[x], N = acc.N;
-      const rate = y => ({ hit: acc.M[x * 100 + y], n, p: n ? acc.M[x * 100 + y] / n : 0, b: N ? acc.base[y] / N : 0 });
-      const d = Math.floor(x / 10), u = x % 10, t = loTong(x);
+      const key = { dau: Math.floor(x / 10), duoi: x % 10, tong: loTong(x) }[grp];
+      const sum = acc[grp + 'Next'][x], all = acc[grp + 'All'][key], sq = acc[grp + 'Sq'][key];
+      const avg = n ? sum / n : 0, base = N ? all / N : 0;
+      const sd = N ? Math.sqrt(Math.max(0, sq / N - base * base)) : 0;
+      const z = n && sd ? (avg - base) / (sd / Math.sqrt(n)) : 0;
+      return { key, n, avg, base, lift: base ? avg / base : 0, z, pv: n ? normP2(z) : 1 };
+    }
+    function loAnForms(acc, x) {
       return {
-        x, n,
-        roi: rate(x),
-        lon: x === loRev(x) ? null : { y: loRev(x), ...rate(loRev(x)) },
-        bong: { y: loBong(x), ...rate(loBong(x)) },
-        dau: { k: d, avg: n ? acc.dauNext[x] / n : 0, base: N ? acc.dauAll[d] / N : 0 },
-        duoi: { k: u, avg: n ? acc.duoiNext[x] / n : 0, base: N ? acc.duoiAll[u] / N : 0 },
-        tong: { k: t, avg: n ? acc.tongNext[x] / n : 0, base: N ? acc.tongAll[t] / N : 0 },
+        x, n: acc.nX[x],
+        roi: rateStat(acc, x, x),
+        lon: x === loRev(x) ? null : rateStat(acc, x, loRev(x)),
+        bong: rateStat(acc, x, loBong(x)),
+        dau: meanStat(acc, x, 'dau'), duoi: meanStat(acc, x, 'duoi'), tong: meanStat(acc, x, 'tong'),
       };
     }
     function loAnParse(text) {
       const nums = String(text || '').match(/\d{1,2}/g) || [];
       return [...new Set(nums.map(Number).filter(n => n >= 0 && n <= 99))];
     }
-    const pct = v => (v * 100).toFixed(v >= 0.1 ? 0 : 1) + '%';
-    function liftCls(l) { return l >= 1.3 ? 'text-emerald-300' : l <= 0.7 ? 'text-rose-300' : 'text-slate-300'; }
-    function rateCell(r) {
-      if (!r) return '<td class="p-1.5 text-slate-600">—</td>';
-      const l = r.b ? r.p / r.b : 0;
-      return `<td class="p-1.5 whitespace-nowrap">${r.y !== undefined ? `<span class="font-mono text-white">${lo2(r.y)}</span> ` : ''}<span class="${liftCls(l)}">${r.hit}/${r.n} (${pct(r.p)})</span><span class="text-slate-500"> · thường ${pct(r.b)}</span></td>`;
+
+    // ---- Ô của bảng
+    function rateCellHtml(r, strict) {
+      if (!r) return '<td><div class="la-sub">— (số kép)</div></td>';
+      const tip = `${lo2(r.y)}: về ${r.k}/${r.n} lần (${pct(r.p)}); kỳ vọng ${pct(r.b)} ≈ ${(r.b * r.n).toFixed(1)} lần; p = ${r.pv.toFixed(4)}`;
+      const ring = strict && r.pv < strict ? ';box-shadow:inset 0 0 0 1.5px #f8fafc' : '';
+      return `<td title="${tip}"><div class="la-cell" style="background:${heatBg(r.lift - 1, r.pv)}${ring}"><div><span class="la-num" style="color:#e2e8f0">${lo2(r.y)}</span> <span class="la-main">${pct(r.p)}</span><span class="la-lift" style="color:${liftColor(r.lift, r.pv)}">${fmtX(r.lift)}</span><span class="la-star">${stars(r.pv)}</span></div><div class="la-sub">${r.k}/${r.n} · kỳ vọng ${pct(r.b)}</div></div></td>`;
     }
-    function avgCell(r, label) {
-      const l = r.base ? r.avg / r.base : 0;
-      return `<td class="p-1.5 whitespace-nowrap"><span class="text-slate-400">${label}${r.k}:</span> <span class="${liftCls(l)}">${r.avg.toFixed(2)}</span><span class="text-slate-500"> / ${r.base.toFixed(2)}</span></td>`;
+    function meanCellHtml(m, label, strict) {
+      const tip = `${label} ${m.key}: trung bình ${m.avg.toFixed(2)} nháy/ngày sau khi số này về; bình thường ${m.base.toFixed(2)}; z = ${m.z.toFixed(2)}; p = ${m.pv.toFixed(4)}`;
+      const ring = strict && m.pv < strict ? ';box-shadow:inset 0 0 0 1.5px #f8fafc' : '';
+      return `<td title="${tip}"><div class="la-cell" style="background:${heatBg(m.lift - 1, m.pv)}${ring}"><div><span class="la-main">${m.avg.toFixed(2).replace('.', ',')}</span><span class="la-lift" style="color:${liftColor(m.lift, m.pv)}">${fmtX(m.lift)}</span><span class="la-star">${stars(m.pv)}</span></div><div class="la-sub">kỳ vọng ${m.base.toFixed(2).replace('.', ',')} nháy</div></div></td>`;
+    }
+
+    function renderFormsTable() {
+      const v = loAnView, rows = v.rows.slice(), { k, dir } = v.sort;
+      const val = r => k === 'lo' ? r.f.x : k === 'n' ? r.f.n : k === 'top' ? (r.top[0] ? r.top[0].p : 0)
+        : r.f[k] ? r.f[k].lift : -1;
+      rows.sort((a, b) => (val(a) - val(b)) * dir || a.f.x - b.f.x);
+      const th = (key, title, sub, cls = '') => `<th class="la-sort ${cls}" data-k="${key}">${title}${v.sort.k === key ? (dir > 0 ? ' ▲' : ' ▼') : ''}${sub ? `<small>${sub}</small>` : ''}</th>`;
+      const body = rows.map(r => {
+        const f = r.f;
+        const top = r.top.map(t => `<span class="la-num">${lo2(t.y)}</span> <span class="la-sub">${pct(t.p)}</span><span class="la-star">${stars(t.pv)}</span>`).join('&nbsp;&nbsp;');
+        return `<tr><td class="la-stick"><span class="la-num" style="font-size:14px">${lo2(f.x)}</span></td><td><span class="la-main">${f.n}</span>${f.n < 15 ? '<div class="la-sub" style="color:#fbbf24">mẫu ít</div>' : ''}</td>${rateCellHtml(f.roi, v.strict)}${rateCellHtml(f.lon, v.strict)}${rateCellHtml(f.bong, v.strict)}${meanCellHtml(f.dau, 'đầu', v.strict)}${meanCellHtml(f.duoi, 'đuôi', v.strict)}${meanCellHtml(f.tong, 'tổng', v.strict)}<td>${top || '<span class="la-sub">—</span>'}</td></tr>`;
+      }).join('');
+      $('loAnForms').innerHTML = `<table class="la-table"><thead><tr>${th('lo', 'Lô', 'hôm trước', 'la-stick')}${th('n', 'Mẫu', 'số ngày về')}${th('roi', 'Rơi lại', 'chính số đó')}${th('lon', 'Lộn', 'đảo 2 chữ số')}${th('bong', 'Bóng', 'bóng dương')}${th('dau', 'Cùng đầu', 'TB nháy hôm sau')}${th('duoi', 'Cùng đuôi', 'TB nháy hôm sau')}${th('tong', 'Cùng tổng', 'TB nháy hôm sau')}${th('top', 'Top 3 hôm sau', 'tỉ lệ về')}</tr></thead><tbody>${body}</tbody></table>`;
     }
 
     function renderLoAnalysis() {
@@ -4029,31 +4145,60 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
       const status = $('loAnStatus');
       if (!acc.N || !src.length) {
         status.textContent = 'Chưa đủ dữ liệu: cần ít nhất 2 ngày liền nhau có đủ 27 giải. Nhập thêm tại tab Sổ Kết Quả & Nhập Liệu.';
-        $('loAnTop').innerHTML = $('loAnForms').innerHTML = $('loAnBacktest').innerHTML = '';
+        ['loAnTop', 'loAnForms', 'loAnBacktest', 'loAnHeat', 'loAnTestSummary'].forEach(id => { $(id).innerHTML = ''; });
         loAnLatest = { top: [], src: [] };
         return;
       }
-      const rank = loAnRank(acc, src);
-      const D = rank[0].D;
-      const top = rank.filter(r => r.f > 0).slice(0, 15);
+      // K2: Σ (số lô đã chọn có mặt trong ngày)² qua các ngày hôm trước
+      const inSrc = new Uint8Array(100); src.forEach(x => { inSrc[x] = 1; });
+      let K2 = 0;
+      pairs.forEach(([a]) => { const c = loCountsOf(a); let k = 0; for (let x = 0; x < 100; x++) if (c[x] && inSrc[x]) k++; K2 += k * k; });
+      const rankAll = loAnRank(acc, src, K2);
+      const D = rankAll[0].D;
+      const byY = []; rankAll.forEach(r => { byY[r.y] = r; });
+      const rankBy = $('loAnRankBy') ? $('loAnRankBy').value : 'p';
+      const ranked = rankBy === 'z' ? rankAll.slice().sort((u, v) => v.z - u.z || u.y - v.y) : rankAll;
+      const top = ranked.filter(r => r.f > 0).slice(0, 15);
       loAnLatest = { top, src };
-      status.textContent = `Đang xét ${srcLabel}. Dữ liệu: ${acc.N} cặp ngày liền nhau; các số này về hôm trước tổng cộng ${D} lần.${D < 30 ? ' CẢNH BÁO: mẫu rất ít, kết quả gần như ngẫu nhiên.' : acc.N < 90 ? ' Mẫu còn ít, nên nhập thêm lịch sử để số liệu đáng tin hơn.' : ''}`;
+      const neff = K2 ? D * D / K2 : 0;
+      status.textContent = `Đang xét ${srcLabel}. Dữ liệu: ${acc.N} cặp ngày liền nhau; các số này về hôm trước tổng cộng ${D} lần (cỡ mẫu hiệu dụng ≈ ${Math.round(neff)}).${neff < 30 ? ' CẢNH BÁO: mẫu rất ít, kết quả gần như ngẫu nhiên.' : acc.N < 90 ? ' Mẫu còn ít, nên nhập thêm lịch sử để số liệu đáng tin hơn.' : ''}`;
 
-      $('loAnTop').innerHTML = top.length ? top.map((r, i) =>
-        `<div class="flex justify-between items-center gap-3 px-2.5 py-1.5 rounded-lg border border-slate-800 bg-slate-950"><span><span class="text-slate-500 text-xs">#${i + 1}</span> <strong class="font-mono text-cyan-300 text-base">${lo2(r.y)}</strong></span><span class="text-[11px] text-right"><span class="text-white">${r.f}/${r.D} (${pct(r.p)})</span> <span class="text-slate-500">· thường ${pct(r.b)}</span> <strong class="${liftCls(r.lift)}">×${r.lift.toFixed(2)}</strong></span></div>`).join('')
-        : '<p class="text-amber-300">Các số này chưa từng về trong dữ liệu đã chọn.</p>';
+      // Bảng top lô hôm sau (gộp)
+      const maxCI = Math.max(0.6, ...top.map(r => r.ci[1]));
+      const pos = v => (Math.min(1, v / maxCI) * 100).toFixed(1) + '%';
+      $('loAnTop').innerHTML = top.length ? `<table class="la-table la-narrow"><thead><tr><th>#</th><th>Lô</th><th>Thực tế<small>số lần / mẫu</small></th><th>Khoảng tin cậy 95%<small>trắng = thực tế, vàng = kỳ vọng</small></th><th>Kỳ vọng<small>ngày bất kỳ</small></th><th>Hệ số<small>thực tế / kỳ vọng</small></th><th>Độ lệch<small>z · p</small></th></tr></thead><tbody>${top.map((r, i) =>
+        `<tr title="${lo2(r.y)}: ${r.f}/${r.D} = ${pct(r.p)}; 95%: ${pct(r.ci[0])}–${pct(r.ci[1])}; kỳ vọng ${pct(r.b)}"><td class="la-sub">${i + 1}</td><td><span class="la-num" style="font-size:14px">${lo2(r.y)}</span></td><td><span class="la-main">${pct(r.p)}</span> <span class="la-sub">${r.f}/${r.D}</span></td><td><span class="la-ci"><i style="left:${pos(r.ci[0])};width:calc(${pos(r.ci[1])} - ${pos(r.ci[0])})"></i><u style="left:${pos(r.b)}"></u><b style="left:${pos(r.p)}"></b></span> <span class="la-sub">${pct(r.ci[0])}–${pct(r.ci[1])}</span></td><td class="la-sub">${pct(r.b)}</td><td style="color:${liftColor(r.lift, r.pv)};font-weight:700">${fmtX(r.lift)}</td><td><span style="color:${liftColor(r.lift, r.pv)}">${r.z >= 0 ? '+' : ''}${r.z.toFixed(1).replace('.', ',')}</span> <span class="la-sub">p ${fmtP(r.pv)}</span><span class="la-star">${stars(r.pv)}</span></td></tr>`).join('')}</tbody></table>`
+        : '<p class="text-amber-300 p-3 text-sm">Các số này chưa từng về trong dữ liệu đã chọn.</p>';
 
-      // Bảng dạng: mỗi số một dòng
-      const rows = src.slice().sort((a, b) => a - b).map(x => {
-        const f = loAnForms(acc, x);
-        const fol = loAnRank(acc, [x]).filter(r => r.f > 0).slice(0, 3).map(r => `${lo2(r.y)} <span class="text-slate-500">${pct(r.p)}</span>`).join(', ');
-        return `<tr class="border-t border-slate-800"><td class="p-1.5 font-mono text-cyan-300 font-bold">${lo2(x)}</td><td class="p-1.5 text-slate-400">${f.n}${f.n < 10 ? ' <span class="text-amber-400">ít</span>' : ''}</td>${rateCell(f.roi)}${rateCell(f.lon)}${rateCell(f.bong)}${avgCell(f.dau, 'đầu ')}${avgCell(f.duoi, 'đuôi ')}${avgCell(f.tong, 'tổng ')}<td class="p-1.5 whitespace-nowrap font-mono">${fol || '—'}</td></tr>`;
-      }).join('');
-      $('loAnForms').innerHTML = `<table class="w-full text-left"><thead class="text-slate-400"><tr><th class="p-1.5">Lô</th><th class="p-1.5">Về</th><th class="p-1.5">Rơi lại</th><th class="p-1.5">Lộn</th><th class="p-1.5">Bóng</th><th class="p-1.5">Đầu (TB nháy / thường)</th><th class="p-1.5">Đuôi</th><th class="p-1.5">Tổng</th><th class="p-1.5">Top 3 hôm sau</th></tr></thead><tbody>${rows}</tbody></table><p class="mt-2 text-slate-500">"Về" = số ngày lô đó về hôm trước. Xanh = cao hơn thường từ 30%, đỏ = thấp hơn từ 30%.</p>`;
+      // Bản đồ nhiệt 10×10
+      let heat = '<div class="la-h"></div>' + [...Array(10).keys()].map(u => `<div class="la-h">${u}</div>`).join('');
+      for (let d = 0; d < 10; d++) {
+        heat += `<div class="la-h">${d}</div>`;
+        for (let u = 0; u < 10; u++) {
+          const r = byY[d * 10 + u], a = Math.min(1, Math.abs(r.z) / 3) * 0.6 + 0.06;
+          const bg = r.z >= 0 ? `rgba(16,185,129,${a.toFixed(2)})` : `rgba(244,63,94,${a.toFixed(2)})`;
+          const ring = r.pv < 0.05 ? 'box-shadow:inset 0 0 0 1.5px #f8fafc;' : '';
+          heat += `<div style="background:${bg};${ring}color:#f1f5f9" title="${lo2(r.y)}: ${pct(r.p)} (kỳ vọng ${pct(r.b)}), z = ${r.z.toFixed(2)}, p = ${r.pv.toFixed(3)}">${lo2(r.y)}</div>`;
+        }
+      }
+      $('loAnHeat').innerHTML = `<div class="la-heat">${heat}</div><div class="flex items-center gap-2 mt-2 text-[10px] text-slate-400"><span>ít hơn</span><span style="flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,rgba(244,63,94,.66),rgba(148,163,184,.08),rgba(16,185,129,.66))"></span><span>nhiều hơn kỳ vọng</span></div><p class="text-[11px] text-slate-500 mt-1">${rankAll.filter(r => r.pv < 0.05).length}/100 ô lệch có ý nghĩa (p &lt; 5%); nếu hoàn toàn ngẫu nhiên thì vẫn có khoảng 5 ô như vậy.</p>`;
 
-      // Kiểm chứng tiến tới: top 5 theo sau vs 5 lô hay về nhất vs 5 số bất kỳ
+      // Bảng theo dạng số
+      const rows = src.map(x => ({ f: loAnForms(acc, x), top: loAnRank(acc, [x]).filter(r => r.f > 0).slice(0, 3) }));
+      let T = 0, s05 = 0, s01 = 0;
+      const pvs = [];
+      rows.forEach(r => ['roi', 'lon', 'bong', 'dau', 'duoi', 'tong'].forEach(k => { if (r.f[k] && r.f[k].n) { T++; pvs.push(r.f[k].pv); if (r.f[k].pv < 0.05) s05++; if (r.f[k].pv < 0.01) s01++; } }));
+      const strict = T ? 0.05 / T : 0;
+      const sStrict = pvs.filter(p => p < strict).length;
+      loAnView = { rows, sort: loAnView.sort, strict };
+      renderFormsTable();
+      $('loAnTestSummary').innerHTML = `<b class="text-white">Kiểm định:</b> đã thử ${T} ô. Có <b class="text-amber-300">${s05}</b> ô lệch đạt p &lt; 5% và <b class="text-amber-300">${s01}</b> ô đạt p &lt; 1%. Nếu lô về hoàn toàn ngẫu nhiên thì vẫn sẽ có khoảng ${(T * 0.05).toFixed(1).replace('.', ',')} ô đạt p &lt; 5% và ${(T * 0.01).toFixed(1).replace('.', ',')} ô đạt p &lt; 1%. ` +
+        (sStrict ? `<b class="text-emerald-300">${sStrict} ô vượt ngưỡng chặt</b> (p &lt; ${strict.toPrecision(2).replace('.', ',')}, đã tính đến việc xét nhiều ô cùng lúc), được viền trắng: đây mới là dấu hiệu đáng chú ý.`
+          : `<b class="text-slate-200">Không ô nào vượt ngưỡng chặt</b> (p &lt; ${strict.toPrecision(2).replace('.', ',')}, đã tính đến việc xét nhiều ô cùng lúc), nên các ô có * chưa đủ cơ sở để coi là quy luật.`);
+
+      // Kiểm chứng tiến tới
       const bt = loAnNewAcc();
-      let tests = 0, hitF = 0, hitH = 0, hitR = 0;
+      let tests = 0, hitF = 0, hitH = 0, hitR = 0, varR = 0;
       pairs.forEach(([a, b]) => {
         if (bt.N >= 20) {
           const c1 = loCountsOf(a), c2 = loCountsOf(b), s = [];
@@ -4061,19 +4206,20 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
           const pick = loAnRank(bt, s).slice(0, 5).map(r => r.y);
           const hot = [...Array(100).keys()].sort((u, v) => bt.base[v] - bt.base[u] || u - v).slice(0, 5);
           let present = 0; for (let y = 0; y < 100; y++) if (c2[y]) present++;
+          const q = present / 100;
           tests++;
           hitF += pick.filter(y => c2[y]).length;
           hitH += hot.filter(y => c2[y]).length;
-          hitR += 5 * present / 100;
+          hitR += 5 * q;
+          varR += 5 * q * (1 - q) * 95 / 99;   // phân phối siêu bội: chọn 5 trong 100
         }
         loAnAdd(bt, a, b);
       });
-      const avg = v => tests ? (v / tests).toFixed(2) : '—';
-      $('loAnBacktest').innerHTML = tests ? `<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-        <div class="rounded-lg border border-slate-800 bg-slate-950 p-3"><strong class="text-cyan-300">Top 5 lô theo sau</strong><div class="text-lg font-bold mt-1">${avg(hitF)} số trúng / ngày</div><span class="text-slate-400">${hitF} lượt trúng trong ${tests} ngày</span></div>
-        <div class="rounded-lg border border-slate-800 bg-slate-950 p-3"><strong class="text-amber-300">5 lô hay về nhất</strong><div class="text-lg font-bold mt-1">${avg(hitH)} số trúng / ngày</div><span class="text-slate-400">${hitH} lượt trúng</span></div>
-        <div class="rounded-lg border border-slate-800 bg-slate-950 p-3"><strong class="text-slate-300">5 số bất kỳ (kỳ vọng)</strong><div class="text-lg font-bold mt-1">${avg(hitR)} số trúng / ngày</div><span class="text-slate-400">Mốc so sánh ngẫu nhiên</span></div>
-      </div><p class="mt-2 text-slate-500">Nếu cột đầu không cao hơn rõ rệt cột cuối thì quy luật "hôm trước – hôm sau" trong dữ liệu này chưa có tác dụng thật.</p>`
+      const avg = v => tests ? (v / tests).toFixed(2).replace('.', ',') : '—';
+      const zF = varR ? (hitF - hitR) / Math.sqrt(varR) : 0, pF = normP2(zF);
+      const zH = varR ? (hitH - hitR) / Math.sqrt(varR) : 0, pH = normP2(zH);
+      const card = (title, cls, v, z, p, note) => `<div class="rounded-lg border border-slate-800 bg-slate-950 p-3"><strong class="${cls}">${title}</strong><div class="text-lg font-bold mt-1">${v} số trúng / ngày</div><span class="text-slate-400">${note}</span>${z === null ? '' : `<div class="mt-1"><span style="color:${liftColor(z >= 0 ? 2 : 0, p)}">so với ngẫu nhiên: z = ${z.toFixed(2).replace('.', ',')}, p = ${fmtP(p)}</span><span class="la-star">${stars(p)}</span></div>`}</div>`;
+      $('loAnBacktest').innerHTML = tests ? `<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">${card('Top 5 lô theo sau', 'text-cyan-300', avg(hitF), zF, pF, `${hitF} lượt trúng trong ${tests} ngày`)}${card('5 lô hay về nhất', 'text-amber-300', avg(hitH), zH, pH, `${hitH} lượt trúng`)}${card('5 số bất kỳ (kỳ vọng)', 'text-slate-300', avg(hitR), null, 1, 'Mốc so sánh ngẫu nhiên')}</div><p class="mt-2 ${pF < 0.05 && zF > 0 ? 'text-emerald-300' : 'text-slate-400'}">${pF < 0.05 && zF > 0 ? 'Top 5 theo sau trúng nhiều hơn ngẫu nhiên có ý nghĩa thống kê trong dữ liệu này. Nên kiểm tra lại khi có thêm dữ liệu.' : 'Top 5 theo sau chưa trúng nhiều hơn ngẫu nhiên một cách có ý nghĩa (p ≥ 5%), nên quy luật "hôm trước – hôm sau" trong dữ liệu này chưa có tác dụng thật.'}</p>`
         : '<p class="text-amber-300">Cần hơn 20 cặp ngày liền nhau để kiểm chứng.</p>';
     }
 
@@ -4117,6 +4263,14 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
     function initXienModule(){
       ['xienWindow','tailPrize','tailDigits'].forEach(id=>$(id).addEventListener('change',renderTailModule));
       $('loAnWindow').addEventListener('change',renderLoAnalysis);
+      $('loAnRankBy').addEventListener('change',renderLoAnalysis);
+      $('loAnForms').addEventListener('click',e=>{
+        const th=e.target && e.target.closest ? e.target.closest('th[data-k]') : null;
+        if(!th) return;
+        const k=th.getAttribute('data-k'), s=loAnView.sort;
+        loAnView.sort = s.k===k ? {k, dir:-s.dir} : {k, dir: k==='lo' ? 1 : -1};
+        renderFormsTable();
+      });
       $('btnLoAn').addEventListener('click',renderLoAnalysis);
       $('loAnInput').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); renderLoAnalysis(); } });
       $('btnLoAnLatest').addEventListener('click',()=>{ $('loAnInput').value=''; renderLoAnalysis(); });
