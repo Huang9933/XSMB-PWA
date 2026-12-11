@@ -66,7 +66,7 @@
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">XSMB Predictor Pro</h1>
             <span class="text-xs px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 font-medium">soketqua.vn</span>
-            <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium">v3.3 • cầu 3 kỳ + cầu lô</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium">v3.4 • cầu 3 kỳ + phân tích lô</span>
           </div>
           <p class="hidden sm:block text-xs text-slate-400">Dự đoán 2 số cuối Giải Đặc Biệt Miền Bắc bằng Tổ hợp Thống kê, Chuỗi Markov & Soi Cầu Ghép Giải</p>
         </div>
@@ -92,7 +92,7 @@
         <button id="tabBtnTail34" data-tab="tail34" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-fuchsia-300 hover:text-white border border-fuchsia-500/40 transition">
           Dò Cầu 3 & 4 Số Đuôi (3D/4D)
         </button>
-        <button id="tabBtnXien" data-tab="xien" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-cyan-300 hover:text-white border border-cyan-500/40 transition">Xiên 3 · Xiên 4 · Đuôi ĐB/G1</button>
+        <button id="tabBtnXien" data-tab="xien" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-cyan-300 hover:text-white border border-cyan-500/40 transition">Phân Tích Lô · Đuôi ĐB/G1</button>
         <button id="tabBtnStats" data-tab="stats" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition">
           Biểu Đồ & Ma Trận 00–99
         </button>
@@ -750,35 +750,56 @@
     </section>
 
 
-    <!-- TAB: XUYEN 3/XUYEN 4 AND EXACT TAILS OF DB/G1 -->
+    <!-- TAB: PHÂN TÍCH LÔ HÔM SAU + ĐUÔI ĐB/G1 (v3.4, đã bỏ xiên 3/xiên 4) -->
     <section id="tabPanelXien" class="hidden space-y-5">
       <div class="bg-slate-900 border border-cyan-500/30 rounded-2xl p-4 sm:p-5 space-y-3">
-        <h2 class="font-extrabold text-base sm:text-lg text-cyan-300">Dò Xiên 3, Xiên 4 & Đuôi 2D/3D/4D Giải ĐB – Giải Nhất</h2>
-        <p class="text-xs text-slate-300 leading-relaxed">Phân tích dữ liệu các kỳ đã nhập, xếp hạng theo tần suất lịch sử và đồng xuất hiện. Các tổ hợp là <strong>gợi ý thống kê để nghiên cứu</strong>, không phải dự đoán bảo đảm. Không dùng dữ liệu của kỳ mục tiêu khi kiểm thử.</p>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <div><label class="block text-[11px] text-slate-400 mb-1">Phân tích số kỳ gần nhất</label><select id="xienWindow" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-sm text-white"><option value="15">15 kỳ</option><option value="30" selected>30 kỳ</option><option value="60">60 kỳ</option><option value="90">90 kỳ</option><option value="365">365 kỳ</option></select></div>
-          <div><label class="block text-[11px] text-slate-400 mb-1">Xiên</label><select id="xienSize" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-sm text-white"><option value="3">Xiên 3</option><option value="4">Xiên 4</option></select></div>
+        <h2 class="font-extrabold text-base sm:text-lg text-cyan-300">Phân Tích Lô: Hôm Trước Ra Số Này, Hôm Sau Ra Số Nào?</h2>
+        <p class="text-xs text-slate-300 leading-relaxed">Xét từng cặp 2 ngày liền nhau (đủ 27 giải). Với lô bạn chọn, đếm hôm sau lô nào về và về theo dạng nào (rơi lại, lộn, bóng, cùng đầu, cùng đuôi, cùng tổng), rồi so với tỉ lệ bình thường của mọi ngày. <strong>Chênh lệch là thống kê quá khứ</strong>, mẫu càng ít càng dễ là ngẫu nhiên.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 items-end">
+          <div class="sm:col-span-2"><label class="block text-[11px] text-slate-400 mb-1">Lô hôm trước (gõ 1 hoặc nhiều số, để trống = lô kỳ mới nhất)</label><input id="loAnInput" type="text" inputmode="numeric" placeholder="Vd: 27 hoặc 27 72 (gõ liền 2772 cũng được)" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-sm text-white font-mono"></div>
+          <div><label class="block text-[11px] text-slate-400 mb-1">Số kỳ phân tích</label><select id="loAnWindow" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-sm text-white"><option value="60">60 kỳ</option><option value="90">90 kỳ</option><option value="180">180 kỳ</option><option value="365" selected>365 kỳ</option><option value="100000">Tất cả</option></select></div>
+          <div class="flex gap-2"><button id="btnLoAn" class="flex-1 rounded-lg px-3 py-2 text-sm font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">Phân tích</button><button id="btnLoAnLatest" class="flex-1 rounded-lg px-3 py-2 text-xs bg-slate-800 text-slate-200 border border-slate-700">Lô kỳ mới nhất</button></div>
+        </div>
+        <div id="loAnStatus" class="text-xs text-amber-300 rounded-lg border border-slate-700 bg-slate-950 p-3" aria-live="polite"></div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2"><h3 class="font-bold text-white">Hôm sau hay ra lô nào (gộp các số đã chọn)</h3><button id="btnCopyLoAn" class="rounded-lg px-3 py-2 text-xs bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">Sao chép</button></div>
+          <p class="text-xs text-slate-400">% = số lần lô đó về hôm sau / số lần các lô đã chọn về hôm trước. "Thường" = tỉ lệ lô đó về trong một ngày bất kỳ. ×1.5 nghĩa là về nhiều gấp 1,5 lần bình thường.</p>
+          <div id="loAnTop" class="space-y-1.5 text-sm"></div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <h3 class="font-bold text-white">Theo dạng số</h3>
+          <p class="text-xs text-slate-400">Rơi = chính số đó về lại; Lộn = đảo 2 chữ số (27 → 72); Bóng = đổi 0↔5, 1↔6, 2↔7, 3↔8, 4↔9 (13 → 68); Đầu/Đuôi/Tổng = số nháy trung bình hôm sau của các lô cùng đầu, cùng đuôi, cùng tổng.</p>
+          <div id="loAnForms" class="text-xs overflow-x-auto"></div>
+        </div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <h3 class="font-bold text-white">Kiểm chứng tiến tới: top 5 lô hôm sau</h3>
+        <p class="text-xs text-slate-400">Mỗi ngày chỉ dùng các ngày đứng trước để chọn 5 lô theo sau mạnh nhất từ lô hôm trước, rồi đối chiếu ngày đó. So với 5 lô hay về nhất và với 5 số bất kỳ.</p>
+        <div id="loAnBacktest" class="text-xs overflow-x-auto"></div>
+      </div>
+
+      <div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-4 sm:p-5 space-y-3">
+        <h2 class="font-extrabold text-base sm:text-lg text-amber-300">Đuôi 2D/3D/4D Giải ĐB – Giải Nhất</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div><label class="block text-[11px] text-slate-400 mb-1">Số kỳ gần nhất</label><select id="xienWindow" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-sm text-white"><option value="15">15 kỳ</option><option value="30" selected>30 kỳ</option><option value="60">60 kỳ</option><option value="90">90 kỳ</option><option value="365">365 kỳ</option></select></div>
           <div><label class="block text-[11px] text-slate-400 mb-1">Giải đuôi</label><select id="tailPrize" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-sm text-white"><option value="DB">Giải Đặc Biệt</option><option value="G1">Giải Nhất</option><option value="BOTH">So sánh ĐB + G1</option></select></div>
           <div><label class="block text-[11px] text-slate-400 mb-1">Độ dài đuôi</label><select id="tailDigits" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-sm text-white"><option value="2">2 số cuối</option><option value="3">3 số cuối</option><option value="4">4 số cuối</option></select></div>
         </div>
         <div id="xienStatus" class="text-xs text-amber-300 rounded-lg border border-slate-700 bg-slate-950 p-3" aria-live="polite"></div>
-      </div>
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between gap-2"><h3 class="font-bold text-white">Top tổ hợp xiên theo thống kê</h3><button id="btnCopyXien" class="rounded-lg px-3 py-2 text-xs bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">Sao chép</button></div>
-          <p class="text-xs text-slate-400">Xiên: các cặp 2 chữ số phải cùng xuất hiện trong một kỳ, xét trên đủ 27 giải. Số kỳ trúng lịch sử ở đây không phải xác suất trúng tương lai.</p>
-          <div id="xienResults" class="space-y-2 text-sm"></div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2"><h3 class="font-bold text-white">Thống kê đuôi Giải ĐB / Giải Nhất</h3><button id="btnCopyTail" class="rounded-lg px-3 py-2 text-xs bg-amber-500/20 text-amber-300 border border-amber-500/30">Sao chép</button></div>
+            <p class="text-xs text-slate-400">Đếm đuôi xuất hiện chính xác, không nhầm lô 2 số với đuôi 3D/4D. Dữ liệu ít thường tạo ra nhiều kết quả đồng hạng.</p>
+            <div id="tailExactResults" class="space-y-2 text-sm"></div>
+          </div>
+          <div class="space-y-3">
+            <h3 class="font-bold text-white">Kiểm chứng tiến tới (walk-forward)</h3>
+            <p class="text-xs text-slate-400">Mỗi kỳ chỉ dùng những kỳ đứng trước để chọn đuôi có tần suất cao nhất; đối chiếu kỳ tiếp theo.</p>
+            <div id="xienBacktest" class="text-xs overflow-x-auto"></div>
+          </div>
         </div>
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between gap-2"><h3 class="font-bold text-white">Thống kê đuôi Giải ĐB / Giải Nhất</h3><button id="btnCopyTail" class="rounded-lg px-3 py-2 text-xs bg-amber-500/20 text-amber-300 border border-amber-500/30">Sao chép</button></div>
-          <p class="text-xs text-slate-400">Đếm đuôi xuất hiện chính xác, không nhầm lô 2 số với đuôi 3D/4D. Dữ liệu ít thường tạo ra nhiều kết quả đồng hạng.</p>
-          <div id="tailExactResults" class="space-y-2 text-sm"></div>
-        </div>
-      </div>
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-        <h3 class="font-bold text-white">Kiểm chứng tiến tới (walk-forward)</h3>
-        <p class="text-xs text-slate-400">Mỗi kỳ chỉ dùng những kỳ đứng trước để chọn tổ hợp xiên xếp hạng đầu và đuôi có tần suất cao nhất; đối chiếu kỳ tiếp theo. Không sử dụng kết quả tương lai để chọn số.</p>
-        <div id="xienBacktest" class="text-xs overflow-x-auto"></div>
       </div>
     </section>
 
@@ -3907,33 +3928,155 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
     }
 
 
-    // ============ XIEN 3/4 & EXACT DB/G1 TAILS (PWA v1.1) ============
-    let xienLatest = { combos: [], tails: [], n: 0 };
-    const xienChoose = (arr,k) => {
-      const out=[], tmp=[];
-      function walk(start){if(tmp.length===k){out.push(tmp.slice());return;}for(let i=start;i<=arr.length-(k-tmp.length);i++){tmp.push(arr[i]);walk(i+1);tmp.pop();}}
-      walk(0);return out;
-    };
-    function xienLotoSet(r){
-      const nums=[];
-      PRIZE_ORDER.forEach(p => { if(Array.isArray(r[p])) r[p].forEach(n => nums.push(String(n).slice(-2))); });
-      return new Set(nums.filter(n=>/^\d{2}$/.test(n)));
+    // ============ PHÂN TÍCH LÔ HÔM SAU (v3.4) + ĐUÔI ĐB/G1 ============
+    // Đã bỏ xiên 3 / xiên 4 theo yêu cầu. Chỉ giữ thống kê đuôi ĐB/G1.
+    let xienLatest = { tails: [] };
+    let loAnLatest = { top: [], src: [] };
+    const lo2 = n => String(n).padStart(2, '0');
+    const loRev = x => (x % 10) * 10 + Math.floor(x / 10);
+    const loBong = x => ((Math.floor(x / 10) + 5) % 10) * 10 + ((x % 10) + 5) % 10;
+    const loTong = x => (Math.floor(x / 10) + x % 10) % 10;
+
+    // Các cặp (hôm trước, hôm sau) liền ngày, đủ 27 giải, trong `limit` kỳ gần nhất
+    function loAnPairs(limit) {
+      const fd = fullDraws.slice(-Math.max(2, limit));
+      const pairs = [];
+      for (let i = 1; i < fd.length; i++) if (dmyKey(fd[i].date) - dmyKey(fd[i - 1].date) === 1) pairs.push([fd[i - 1], fd[i]]);
+      return pairs;
     }
-    function calcXien(draws, k){
-      if(!draws.length) return [];
-      const sets=draws.map(xienLotoSet), counts=new Map(), pairs=new Map();
-      sets.forEach(set=>{const a=[...set].sort();a.forEach(n=>counts.set(n,(counts.get(n)||0)+1));
-        for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){const key=a[i]+'|'+a[j];pairs.set(key,(pairs.get(key)||0)+1);}
+
+    // Bộ đếm cộng dồn: thêm từng cặp ngày vào
+    function loAnNewAcc() {
+      return { N: 0, nX: new Uint32Array(100), M: new Uint32Array(10000), base: new Uint32Array(100),
+        dauNext: new Float64Array(100), duoiNext: new Float64Array(100), tongNext: new Float64Array(100),
+        dauAll: new Float64Array(10), duoiAll: new Float64Array(10), tongAll: new Float64Array(10) };
+    }
+    function loAnAdd(acc, prev, next) {
+      const c1 = loCountsOf(prev), c2 = loCountsOf(next);
+      const dau = new Float64Array(10), duoi = new Float64Array(10), tong = new Float64Array(10);
+      for (let y = 0; y < 100; y++) if (c2[y]) {
+        dau[Math.floor(y / 10)] += c2[y]; duoi[y % 10] += c2[y]; tong[loTong(y)] += c2[y];
+        acc.base[y]++;
+      }
+      for (let k = 0; k < 10; k++) { acc.dauAll[k] += dau[k]; acc.duoiAll[k] += duoi[k]; acc.tongAll[k] += tong[k]; }
+      for (let x = 0; x < 100; x++) if (c1[x]) {
+        acc.nX[x]++;
+        const row = x * 100;
+        for (let y = 0; y < 100; y++) if (c2[y]) acc.M[row + y]++;
+        acc.dauNext[x] += dau[Math.floor(x / 10)]; acc.duoiNext[x] += duoi[x % 10]; acc.tongNext[x] += tong[loTong(x)];
+      }
+      acc.N++;
+    }
+    // Xếp hạng lô hôm sau, gộp theo tập số hôm trước `src`
+    function loAnRank(acc, src) {
+      let D = 0;
+      src.forEach(x => { D += acc.nX[x]; });
+      const out = [];
+      for (let y = 0; y < 100; y++) {
+        let f = 0;
+        src.forEach(x => { f += acc.M[x * 100 + y]; });
+        const p = D ? f / D : 0, b = acc.N ? acc.base[y] / acc.N : 0;
+        out.push({ y, f, D, p, b, lift: b ? p / b : 0 });
+      }
+      out.sort((u, v) => v.p - u.p || v.lift - u.lift || u.y - v.y);
+      return out;
+    }
+    // Các dạng của một số x
+    function loAnForms(acc, x) {
+      const n = acc.nX[x], N = acc.N;
+      const rate = y => ({ hit: acc.M[x * 100 + y], n, p: n ? acc.M[x * 100 + y] / n : 0, b: N ? acc.base[y] / N : 0 });
+      const d = Math.floor(x / 10), u = x % 10, t = loTong(x);
+      return {
+        x, n,
+        roi: rate(x),
+        lon: x === loRev(x) ? null : { y: loRev(x), ...rate(loRev(x)) },
+        bong: { y: loBong(x), ...rate(loBong(x)) },
+        dau: { k: d, avg: n ? acc.dauNext[x] / n : 0, base: N ? acc.dauAll[d] / N : 0 },
+        duoi: { k: u, avg: n ? acc.duoiNext[x] / n : 0, base: N ? acc.duoiAll[u] / N : 0 },
+        tong: { k: t, avg: n ? acc.tongNext[x] / n : 0, base: N ? acc.tongAll[t] / N : 0 },
+      };
+    }
+    function loAnParse(text) {
+      const nums = String(text || '').match(/\d{1,2}/g) || [];
+      return [...new Set(nums.map(Number).filter(n => n >= 0 && n <= 99))];
+    }
+    const pct = v => (v * 100).toFixed(v >= 0.1 ? 0 : 1) + '%';
+    function liftCls(l) { return l >= 1.3 ? 'text-emerald-300' : l <= 0.7 ? 'text-rose-300' : 'text-slate-300'; }
+    function rateCell(r) {
+      if (!r) return '<td class="p-1.5 text-slate-600">—</td>';
+      const l = r.b ? r.p / r.b : 0;
+      return `<td class="p-1.5 whitespace-nowrap">${r.y !== undefined ? `<span class="font-mono text-white">${lo2(r.y)}</span> ` : ''}<span class="${liftCls(l)}">${r.hit}/${r.n} (${pct(r.p)})</span><span class="text-slate-500"> · thường ${pct(r.b)}</span></td>`;
+    }
+    function avgCell(r, label) {
+      const l = r.base ? r.avg / r.base : 0;
+      return `<td class="p-1.5 whitespace-nowrap"><span class="text-slate-400">${label}${r.k}:</span> <span class="${liftCls(l)}">${r.avg.toFixed(2)}</span><span class="text-slate-500"> / ${r.base.toFixed(2)}</span></td>`;
+    }
+
+    function renderLoAnalysis() {
+      const limit = Number($('loAnWindow').value) || 365;
+      const pairs = loAnPairs(limit + 1);
+      const acc = loAnNewAcc();
+      pairs.forEach(([a, b]) => loAnAdd(acc, a, b));
+      const typed = loAnParse($('loAnInput').value);
+      const last = fullDraws[fullDraws.length - 1];
+      let src = typed, srcLabel;
+      if (!src.length && last) {
+        const c = loCountsOf(last);
+        src = []; for (let x = 0; x < 100; x++) if (c[x]) src.push(x);
+        srcLabel = `lô kỳ mới nhất ${last.date} (${src.length} số khác nhau)`;
+      } else srcLabel = `lô bạn nhập: ${src.map(lo2).join(' ')}`;
+
+      const status = $('loAnStatus');
+      if (!acc.N || !src.length) {
+        status.textContent = 'Chưa đủ dữ liệu: cần ít nhất 2 ngày liền nhau có đủ 27 giải. Nhập thêm tại tab Sổ Kết Quả & Nhập Liệu.';
+        $('loAnTop').innerHTML = $('loAnForms').innerHTML = $('loAnBacktest').innerHTML = '';
+        loAnLatest = { top: [], src: [] };
+        return;
+      }
+      const rank = loAnRank(acc, src);
+      const D = rank[0].D;
+      const top = rank.filter(r => r.f > 0).slice(0, 15);
+      loAnLatest = { top, src };
+      status.textContent = `Đang xét ${srcLabel}. Dữ liệu: ${acc.N} cặp ngày liền nhau; các số này về hôm trước tổng cộng ${D} lần.${D < 30 ? ' CẢNH BÁO: mẫu rất ít, kết quả gần như ngẫu nhiên.' : acc.N < 90 ? ' Mẫu còn ít, nên nhập thêm lịch sử để số liệu đáng tin hơn.' : ''}`;
+
+      $('loAnTop').innerHTML = top.length ? top.map((r, i) =>
+        `<div class="flex justify-between items-center gap-3 px-2.5 py-1.5 rounded-lg border border-slate-800 bg-slate-950"><span><span class="text-slate-500 text-xs">#${i + 1}</span> <strong class="font-mono text-cyan-300 text-base">${lo2(r.y)}</strong></span><span class="text-[11px] text-right"><span class="text-white">${r.f}/${r.D} (${pct(r.p)})</span> <span class="text-slate-500">· thường ${pct(r.b)}</span> <strong class="${liftCls(r.lift)}">×${r.lift.toFixed(2)}</strong></span></div>`).join('')
+        : '<p class="text-amber-300">Các số này chưa từng về trong dữ liệu đã chọn.</p>';
+
+      // Bảng dạng: mỗi số một dòng
+      const rows = src.slice().sort((a, b) => a - b).map(x => {
+        const f = loAnForms(acc, x);
+        const fol = loAnRank(acc, [x]).filter(r => r.f > 0).slice(0, 3).map(r => `${lo2(r.y)} <span class="text-slate-500">${pct(r.p)}</span>`).join(', ');
+        return `<tr class="border-t border-slate-800"><td class="p-1.5 font-mono text-cyan-300 font-bold">${lo2(x)}</td><td class="p-1.5 text-slate-400">${f.n}${f.n < 10 ? ' <span class="text-amber-400">ít</span>' : ''}</td>${rateCell(f.roi)}${rateCell(f.lon)}${rateCell(f.bong)}${avgCell(f.dau, 'đầu ')}${avgCell(f.duoi, 'đuôi ')}${avgCell(f.tong, 'tổng ')}<td class="p-1.5 whitespace-nowrap font-mono">${fol || '—'}</td></tr>`;
+      }).join('');
+      $('loAnForms').innerHTML = `<table class="w-full text-left"><thead class="text-slate-400"><tr><th class="p-1.5">Lô</th><th class="p-1.5">Về</th><th class="p-1.5">Rơi lại</th><th class="p-1.5">Lộn</th><th class="p-1.5">Bóng</th><th class="p-1.5">Đầu (TB nháy / thường)</th><th class="p-1.5">Đuôi</th><th class="p-1.5">Tổng</th><th class="p-1.5">Top 3 hôm sau</th></tr></thead><tbody>${rows}</tbody></table><p class="mt-2 text-slate-500">"Về" = số ngày lô đó về hôm trước. Xanh = cao hơn thường từ 30%, đỏ = thấp hơn từ 30%.</p>`;
+
+      // Kiểm chứng tiến tới: top 5 theo sau vs 5 lô hay về nhất vs 5 số bất kỳ
+      const bt = loAnNewAcc();
+      let tests = 0, hitF = 0, hitH = 0, hitR = 0;
+      pairs.forEach(([a, b]) => {
+        if (bt.N >= 20) {
+          const c1 = loCountsOf(a), c2 = loCountsOf(b), s = [];
+          for (let x = 0; x < 100; x++) if (c1[x]) s.push(x);
+          const pick = loAnRank(bt, s).slice(0, 5).map(r => r.y);
+          const hot = [...Array(100).keys()].sort((u, v) => bt.base[v] - bt.base[u] || u - v).slice(0, 5);
+          let present = 0; for (let y = 0; y < 100; y++) if (c2[y]) present++;
+          tests++;
+          hitF += pick.filter(y => c2[y]).length;
+          hitH += hot.filter(y => c2[y]).length;
+          hitR += 5 * present / 100;
+        }
+        loAnAdd(bt, a, b);
       });
-      const pool=[...counts.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,Math.min(14,counts.size)).map(p=>p[0]);
-      return xienChoose(pool,k).map(combo=>{
-        const hits=sets.reduce((n,set)=>n+(combo.every(t=>set.has(t))?1:0),0);
-        let pairSum=0,pairN=0;for(let i=0;i<combo.length;i++)for(let j=i+1;j<combo.length;j++){pairSum+=(pairs.get([combo[i],combo[j]].sort().join('|'))||0);pairN++;}
-        const freq=combo.reduce((v,n)=>v+(counts.get(n)||0),0)/k;
-        // Tie-break with empirical co-occurrence, then individual frequency; not an estimated probability.
-        return {combo,hits, pairMean:pairN?pairSum/pairN:0, freq};
-      }).sort((a,b)=>b.hits-a.hits||b.pairMean-a.pairMean||b.freq-a.freq||a.combo.join('-').localeCompare(b.combo.join('-'))).slice(0,12);
+      const avg = v => tests ? (v / tests).toFixed(2) : '—';
+      $('loAnBacktest').innerHTML = tests ? `<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <div class="rounded-lg border border-slate-800 bg-slate-950 p-3"><strong class="text-cyan-300">Top 5 lô theo sau</strong><div class="text-lg font-bold mt-1">${avg(hitF)} số trúng / ngày</div><span class="text-slate-400">${hitF} lượt trúng trong ${tests} ngày</span></div>
+        <div class="rounded-lg border border-slate-800 bg-slate-950 p-3"><strong class="text-amber-300">5 lô hay về nhất</strong><div class="text-lg font-bold mt-1">${avg(hitH)} số trúng / ngày</div><span class="text-slate-400">${hitH} lượt trúng</span></div>
+        <div class="rounded-lg border border-slate-800 bg-slate-950 p-3"><strong class="text-slate-300">5 số bất kỳ (kỳ vọng)</strong><div class="text-lg font-bold mt-1">${avg(hitR)} số trúng / ngày</div><span class="text-slate-400">Mốc so sánh ngẫu nhiên</span></div>
+      </div><p class="mt-2 text-slate-500">Nếu cột đầu không cao hơn rõ rệt cột cuối thì quy luật "hôm trước – hôm sau" trong dữ liệu này chưa có tác dụng thật.</p>`
+        : '<p class="text-amber-300">Cần hơn 20 cặp ngày liền nhau để kiểm chứng.</p>';
     }
+
     function calcExactTails(draws, pz, len){
       const tally=new Map(), seen=new Map();
       draws.forEach((r,i)=>{
@@ -3951,29 +4094,33 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
     function xienRow(text,note,highlight){
       return `<div class="flex justify-between items-start gap-3 p-2.5 rounded-lg border border-slate-800 bg-slate-950"><strong class="font-mono tracking-wide break-all ${highlight?'text-cyan-300':'text-white'}">${esc(text)}</strong><span class="text-[11px] text-slate-400 text-right shrink-0">${esc(note)}</span></div>`;
     }
-    function renderXienModule(){
-      const limit=Number($('xienWindow').value)||30,k=Number($('xienSize').value)||3;
+    function renderTailModule(){
+      const limit=Number($('xienWindow').value)||30;
       const pz=$('tailPrize').value,len=Number($('tailDigits').value)||2;
-      const all=ALL_DAYS.slice(-limit), full=all.filter(isFullDraw);
-      const combos=calcXien(full,k), tails=calcExactTails(all,pz,len);
-      xienLatest={combos,tails,n:full.length};
-      $('xienStatus').textContent=`Đang dùng ${all.length} kỳ có ĐB/G1/G7, trong đó ${full.length} kỳ đủ 27 giải để thống kê xiên. ${full.length<20?'CẢNH BÁO: quá ít kỳ đủ 27 giải, xiên 3/4 chỉ là minh họa, không đủ cơ sở đánh giá. ':''}${all.length<30?'Mẫu đuôi còn nhỏ; đặc biệt 3D/4D sẽ rất thưa. ':''}Nhập thêm lịch sử đầy đủ tại tab Sổ Kết Quả & Nhập Liệu.`;
-      $('xienResults').innerHTML=combos.length?combos.map((x,i)=>xienRow('#'+(i+1)+'  '+x.combo.join(' – '),`Cùng xuất hiện ${x.hits}/${full.length} kỳ · cặp: ${x.pairMean.toFixed(1)}`,true)).join(''):'<p class="text-amber-300">Chưa đủ dữ liệu 27 giải để dò tổ hợp.</p>';
+      const all=ALL_DAYS.slice(-limit);
+      const tails=calcExactTails(all,pz,len);
+      xienLatest={tails};
+      $('xienStatus').textContent=`Đang dùng ${all.length} kỳ có ĐB/G1. ${all.length<30?'Mẫu đuôi còn nhỏ; đặc biệt 3D/4D sẽ rất thưa. ':''}Nhập thêm lịch sử tại tab Sổ Kết Quả & Nhập Liệu.`;
       $('tailExactResults').innerHTML=tails.length?tails.map(x=>xienRow(`${x.prize==='DB'?'ĐB':'G1'} · ${x.num}`,`${x.count} lần / ${all.length} kỳ · cách ${x.ago} kỳ`,false)).join(''):'<p class="text-amber-300">Chưa có dữ liệu hợp lệ.</p>';
-      // Walk-forward: only previous 5+ draws are available as training; use same selected sample and respect data completeness.
-      let xTest=0,xHit=0,tTest=0,tHit=0;
+      let tTest=0,tHit=0;
       for(let i=5;i<all.length;i++){
         const hist=all.slice(0,i), target=all[i];
-        const usable=hist.filter(isFullDraw);
-        if(isFullDraw(target)&&usable.length>=5){const leaders=calcXien(usable,k);if(leaders.length){xTest++;if(leaders[0].combo.every(n=>xienLotoSet(target).has(n))) xHit++;}}
         const best=calcExactTails(hist,pz,len)[0];
         if(best&&target[best.prize]&&target[best.prize][0]){tTest++;if(String(target[best.prize][0]).slice(-len)===best.num)tHit++;}
       }
-      $('xienBacktest').innerHTML=`<div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><div class="rounded-lg border border-slate-800 bg-slate-950 p-3"><strong class="text-cyan-300">Xiên ${k} – top 1</strong><div class="text-lg font-bold mt-1">${xHit} / ${xTest} kỳ</div><span class="text-slate-400">Chỉ kỳ có đủ 27 giải; mẫu kiểm thử ít không cho biết hiệu quả tương lai.</span></div><div class="rounded-lg border border-slate-800 bg-slate-950 p-3"><strong class="text-amber-300">Đuôi ${len}D – top 1</strong><div class="text-lg font-bold mt-1">${tHit} / ${tTest} kỳ</div><span class="text-slate-400">So trùng chính xác với giải đã chọn; khi so sánh ĐB + G1, top 1 xét riêng một giải.</span></div></div>`;
+      $('xienBacktest').innerHTML=`<div class="rounded-lg border border-slate-800 bg-slate-950 p-3"><strong class="text-amber-300">Đuôi ${len}D – top 1</strong><div class="text-lg font-bold mt-1">${tHit} / ${tTest} kỳ</div><span class="text-slate-400">So trùng chính xác với giải đã chọn; khi so sánh ĐB + G1, top 1 xét riêng một giải.</span></div>`;
+    }
+    function renderXienModule(){
+      renderLoAnalysis();
+      renderTailModule();
     }
     function initXienModule(){
-      ['xienWindow','xienSize','tailPrize','tailDigits'].forEach(id=>$(id).addEventListener('change',renderXienModule));
-      $('btnCopyXien').addEventListener('click',()=>copyTextToClipboard(xienLatest.combos.map(x=>x.combo.join('-')).join('\n'),'Top tổ hợp xiên'));
+      ['xienWindow','tailPrize','tailDigits'].forEach(id=>$(id).addEventListener('change',renderTailModule));
+      $('loAnWindow').addEventListener('change',renderLoAnalysis);
+      $('btnLoAn').addEventListener('click',renderLoAnalysis);
+      $('loAnInput').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); renderLoAnalysis(); } });
+      $('btnLoAnLatest').addEventListener('click',()=>{ $('loAnInput').value=''; renderLoAnalysis(); });
+      $('btnCopyLoAn').addEventListener('click',()=>copyTextToClipboard(loAnLatest.top.map(r=>lo2(r.y)).join(' '),'Lô hôm sau'));
       $('btnCopyTail').addEventListener('click',()=>copyTextToClipboard(xienLatest.tails.map(x=>x.prize+': '+x.num).join('\n'),'Top đuôi ĐB/G1'));
     }
 
