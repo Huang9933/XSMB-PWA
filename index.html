@@ -66,7 +66,7 @@
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">XSMB Predictor Pro</h1>
             <span class="text-xs px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 font-medium">soketqua.vn</span>
-            <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium">v3.2 • cầu 3 kỳ + cầu lô</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium">v3.3 • cầu 3 kỳ + cầu lô</span>
           </div>
           <p class="hidden sm:block text-xs text-slate-400">Dự đoán 2 số cuối Giải Đặc Biệt Miền Bắc bằng Tổ hợp Thống kê, Chuỗi Markov & Soi Cầu Ghép Giải</p>
         </div>
@@ -335,6 +335,7 @@
             <span id="kpiNguThuVal" class="text-lg font-black font-mono text-white mt-1 block tracking-wider">—</span>
           </div>
         </div>
+        <div id="multiRunBreakdown" class="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5"></div>
       </div>
 
       <!-- Visual Circuit Diagram + 5-Day Verification Table for Selected Combo -->
@@ -1820,6 +1821,8 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
     // ---------------- CHỌN CẦU THEO SỐ KỲ: chỉ lấy cầu chạy ĐÚNG 3 kỳ liên tiếp gần nhất.
     // Cầu ăn từ 4 kỳ trở lên bị bỏ. Nếu chưa có cầu 3 kỳ thì tạm hiện cầu ngắn hơn (2 rồi 1 kỳ) và ghi rõ là YẾU.
     const CAU_KY = 3;
+    // Riêng cầu đề theo tổng (siêu cầu cộng tổng): hiện cầu ăn từ 3 đến 7 kỳ, ghi rõ số kỳ
+    const CAU_TONG_MIN = 3, CAU_TONG_MAX = 7;
 
     // Lô = 2 số cuối của cả 27 giải. Trả về mảng 100 phần tử: số lần (nháy) mỗi lô về trong kỳ
     function loCountsOf(d) {
@@ -1888,8 +1891,8 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
 
     // ---------------- Cầu cộng tổng nhiều vị trí, nhiều ngày
     // lags: [1,2,3] hoặc [1,3]; K = số kỳ phải "ăn thông" liên tiếp tính đến kỳ mới nhất
-    // exact = true: bỏ công thức còn ăn cả kỳ thứ K+1 (tức là chạy dài hơn K kỳ)
-    function findSumFormulas(drawsAll, lags, K, exact) {
+    // maxRun: mỗi công thức ghi thêm s = số kỳ ăn liên tiếp thực tế (ít nhất K); bỏ công thức chạy dài hơn maxRun kỳ
+    function findSumFormulas(drawsAll, lags, K, maxRun) {
       const draws = trailingRun(drawsAll);
       const n = draws.length;
       const maxLag = Math.max(...lags);
@@ -1897,15 +1900,20 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
       if (K < 1 || n - maxLag < K) return res;
       res.K = K;
       const vec = draws.map(dayVec);
-      const tPrev = n - K - 1;                 // kỳ ngay trước chuỗi K kỳ
-      const canCheckPrev = exact && tPrev - maxLag >= 0;
-      const prevTarget = {};
-      if (canCheckPrev) {
-        const dePrev = deOf(draws[tPrev]);
-        prevTarget.dau = Number(dePrev[0]); prevTarget.duoi = Number(dePrev[1]); prevTarget.tong = (prevTarget.dau + prevTarget.duoi) % 10;
-      }
-      const runsLonger = (ps, tg) => canCheckPrev &&
-        ps.reduce((acc, p, i) => acc + vec[tPrev - lags[i]][p], 0) % 10 === prevTarget[tg];
+      const maxR = maxRun || Infinity;
+      const tgtAll = { dau: [], duoi: [], tong: [] };
+      draws.forEach(d => { const e = deOf(d), a = Number(e[0]), b = Number(e[1]); tgtAll.dau.push(a); tgtAll.duoi.push(b); tgtAll.tong.push((a + b) % 10); });
+      // Đếm số kỳ ăn liên tiếp tính đến kỳ mới nhất (dừng khi vượt maxR)
+      const streakOf = (ps, tg) => {
+        let s = K;
+        for (let t = n - K - 1; t - maxLag >= 0; t--) {
+          if (ps.reduce((acc, p, i) => acc + vec[t - lags[i]][p], 0) % 10 !== tgtAll[tg][t]) break;
+          s++;
+          if (s > maxR) break;
+        }
+        return s;
+      };
+      const add = (tg, ps) => { const st = streakOf(ps, tg); if (st <= maxR) res[tg].push({ ps, pred: predOf(ps), s: st }); };
       const ts = []; for (let t = n - K; t < n; t++) ts.push(t);
       const y = { dau: [], duoi: [], tong: [] };
       ts.forEach(t => {
@@ -1930,7 +1938,7 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
               let key = '';
               for (let j = 0; j < K; j++) key += ((yy[j] - C[0][p1][j] - C[1][p2][j]) % 10 + 20) % 10;
               const hit = map3.get(key);
-              if (hit) hit.forEach(p3 => { const ps = [p1, p2, p3]; if (!runsLonger(ps, tg)) res[tg].push({ ps, pred: predOf(ps) }); });
+              if (hit) hit.forEach(p3 => add(tg, [p1, p2, p3]));
             }
           }
         } else {
@@ -1939,7 +1947,7 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
             for (let p2 = same ? p1 : 0; p2 < NPOS; p2++) {
               let ok = true;
               for (let j = 0; j < K; j++) if ((C[0][p1][j] + C[1][p2][j]) % 10 !== yy[j]) { ok = false; break; }
-              if (ok && !runsLonger([p1, p2], tg)) res[tg].push({ ps: [p1, p2], pred: predOf([p1, p2]) });
+              if (ok) add(tg, [p1, p2]);
             }
           }
         }
@@ -1954,19 +1962,26 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
       const draws = trailingRun(drawsAll);
       const n = draws.length;
       const out = { combos: [], kpi: null, n };
-      // Chỉ lấy công thức ăn ĐÚNG 3 ngày liên tiếp gần nhất (bỏ công thức chạy dài hơn)
-      const K = CAU_KY, K3 = K, K2 = K;
+      // Cầu tổng: lấy công thức ăn liên tiếp từ 3 đến 7 kỳ gần nhất, mỗi công thức ghi rõ đã ăn mấy kỳ
+      const K = CAU_TONG_MIN, K3 = K, K2 = K;
       const EMPTY = { dau: [], duoi: [], tong: [], K: 0 };
       if (n - 3 < K) return out;
-      const F3 = findSumFormulas(draws, [1, 2, 3], K, true);
-      const F11 = findSumFormulas(draws, [1, 1], K, true);
-      const F2 = n - 3 >= K ? findSumFormulas(draws, [1, 3], K, true) : EMPTY;
+      const F3 = findSumFormulas(draws, [1, 2, 3], K, CAU_TONG_MAX);
+      const F11 = findSumFormulas(draws, [1, 1], K, CAU_TONG_MAX);
+      const F2 = n - 3 >= K ? findSumFormulas(draws, [1, 3], K, CAU_TONG_MAX) : EMPTY;
       const pool = tg => [
         ...F3[tg].map(f => ({ ...f, lags: [1, 2, 3], K: F3.K })),
         ...F11[tg].map(f => ({ ...f, lags: [1, 1], K: F11.K })),
         ...F2[tg].map(f => ({ ...f, lags: [1, 3], K: F2.K }))
       ];
       const P = { dau: pool('dau'), duoi: pool('duoi'), tong: pool('tong') };
+      // Thống kê theo số kỳ ăn: byRun[tg][s] = số phiếu cho từng chữ số 0-9
+      const byRun = {};
+      ['dau', 'duoi', 'tong'].forEach(tg => {
+        byRun[tg] = {};
+        for (let r = CAU_TONG_MIN; r <= CAU_TONG_MAX; r++) byRun[tg][r] = Array(10).fill(0);
+        P[tg].forEach(f => { byRun[tg][f.s][f.pred]++; });
+      });
       const votes = tg => { const v = Array(10).fill(0); P[tg].forEach(f => v[f.pred]++); return v; };
       const V = { dau: votes('dau'), duoi: votes('duoi'), tong: votes('tong') };
       out.kpi = {
@@ -1979,10 +1994,11 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
         top: tg => V[tg].map((c, d) => ({ d, c })).filter(x => x.c > 0).sort((p, q) => q.c - p.c || p.d - q.d).slice(0, 3)
       };
       out.kpi.topDau = out.kpi.top('dau'); out.kpi.topDuoi = out.kpi.top('duoi'); out.kpi.topTong = out.kpi.top('tong');
+      out.kpi.byRun = byRun;
 
       const first = (tg, val) => {
         const l = P[tg].filter(f => f.pred === val);
-        l.sort((p, q) => q.K - p.K || q.lags.length - p.lags.length);
+        l.sort((p, q) => q.s - p.s || q.lags.length - p.lags.length);
         return l[0];
       };
       const cand = [];
@@ -1996,12 +2012,13 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
         }
       }
       cand.sort((p, q) => q.score - p.score || (p.a * 10 + p.b) - (q.a * 10 + q.b));
-      cand.slice(0, 5).forEach((c, i) => {
+      cand.slice(0, 10).forEach((c, i) => {
         const fd = first('dau', c.a), fu = first('duoi', c.b), ft = first('tong', c.t);
-        const Kmin = Math.min(fd.K, fu.K, ft.K);
+        const Kmin = Math.min(fd.s, fu.s, ft.s);
         const bo = boOf(c.a, c.b);
         out.combos.push({
-          name: `Tổ hợp #${i + 1} (Ăn thông ${Kmin} ngày ${shortDM(draws[n - Kmin].date)} → ${shortDM(draws[n - 1].date)} • Hội tụ Tổng ${c.t})`,
+          name: `Tổ hợp #${i + 1} (Đầu ăn ${fd.s} • Đuôi ăn ${fu.s} • Tổng ăn ${ft.s} kỳ • Hội tụ Tổng ${c.t})`,
+          runs: [fd.s, fu.s, ft.s],
           btd: `${c.a}${c.b}`, std: c.a === c.b ? `${c.a}${c.b}` : `${c.a}${c.b} - ${c.b}${c.a}`,
           bo: `${bo.name} (${bo.list.join(', ')})`,
           startIndex: n - Kmin,
@@ -3091,7 +3108,7 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
       } else {
         $('selectMultiSumCombo').innerHTML = BR.run.length < 6
           ? '<option value="none">Chưa đủ dữ liệu (cần ít nhất 6 kỳ liên tiếp đủ 27 giải)</option>'
-          : '<option value="none">Chưa có tổ hợp nào mà Đầu, Đuôi và Tổng cùng có cầu ăn đúng 3 ngày</option>';
+          : '<option value="none">Chưa có tổ hợp nào mà Đầu, Đuôi và Tổng cùng có cầu ăn 3–7 kỳ</option>';
       }
 
       // pascal
@@ -3367,9 +3384,10 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
         ['kpiDauTitle', 'kpiDuoiTitle', 'kpiTongTitle'].forEach((id, i) => set(id, 'Hội tụ ' + ['Đầu', 'Đuôi', 'Tổng'][i] + ' Đề'));
         ['kpiDauVal', 'kpiDuoiVal', 'kpiTongVal', 'kpiNguThuVal'].forEach(id => set(id, '—'));
         set('kpiNguThuTitle', 'Ngũ Thủ Đề Hội Tụ Đỉnh Cao');
+        renderMultiRunBreakdown();
         return;
       }
-      const cntStr = a => `${a[0] + a[1]} cầu ăn đúng ${k.K3} ngày`;
+      const cntStr = a => `${a[0] + a[1]} cầu ăn ${CAU_TONG_MIN}–${CAU_TONG_MAX} kỳ`;
       const topStr = (arr, name) => arr.length ? arr.map(x => `${name} ${x.d} (${x.c} cầu)`).join(' • ') : '—';
       set('kpiDauTitle', `Hội tụ Đầu Đề (${cntStr(k.cnt.dau)})`);
       set('kpiDuoiTitle', `Hội tụ Đuôi Đề (${cntStr(k.cnt.duoi)})`);
@@ -3379,7 +3397,35 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
       set('kpiTongVal', topStr(k.topTong, 'Tổng'));
       const next = addDaysDMY(BR.run[BR.run.length - 1].date, 1);
       set('kpiNguThuTitle', `Ngũ Thủ Đề Hội Tụ Đỉnh Cao (${shortDM(next)})`);
-      set('kpiNguThuVal', BR.ms.combos.map(c => c.btd).join(' • ') || '—');
+      set('kpiNguThuVal', BR.ms.combos.slice(0, 5).map(c => c.btd).join(' • ') || '—');
+      renderMultiRunBreakdown();
+    }
+
+    // Bảng hội tụ Đầu / Đuôi / Tổng theo từng mức số kỳ ăn (3 → 7 kỳ)
+    function renderMultiRunBreakdown() {
+      const box = $('multiRunBreakdown');
+      if (!box) return;
+      const k = BR.ms.kpi;
+      if (!k || !k.byRun) { box.innerHTML = ''; return; }
+      const top = arr => {
+        const l = arr.map((c, d) => ({ d, c })).filter(x => x.c > 0).sort((p, q) => q.c - p.c || p.d - q.d).slice(0, 3);
+        return l.length ? l.map(x => `<b class="text-white">${x.d}</b><span class="text-slate-500">(${x.c})</span>`).join(' ') : '<span class="text-slate-600">—</span>';
+      };
+      const cnt = r => ['dau', 'duoi', 'tong'].reduce((a, tg) => a + k.byRun[tg][r].reduce((x, y) => x + y, 0), 0);
+      let rows = '';
+      for (let r = CAU_TONG_MAX; r >= CAU_TONG_MIN; r--) {
+        rows += `<tr class="border-t border-slate-800">
+          <td class="p-2 font-semibold text-emerald-300 whitespace-nowrap">Ăn ${r} kỳ${r === CAU_TONG_MAX ? '' : ''}</td>
+          <td class="p-2 text-slate-400">${cnt(r)}</td>
+          <td class="p-2 font-mono text-amber-300">${top(k.byRun.dau[r])}</td>
+          <td class="p-2 font-mono text-emerald-300">${top(k.byRun.duoi[r])}</td>
+          <td class="p-2 font-mono text-sky-300">${top(k.byRun.tong[r])}</td></tr>`;
+      }
+      box.innerHTML = `
+        <div class="text-xs text-slate-300 font-semibold mb-2">Hội tụ theo số kỳ ăn (cầu tổng ăn 3 → 7 kỳ; cầu chạy hơn 7 kỳ bị bỏ) • số trong ngoặc = số cầu báo</div>
+        <div class="overflow-x-auto"><table class="w-full text-left text-xs">
+          <thead><tr class="text-slate-400"><th class="p-2">Số kỳ ăn</th><th class="p-2">Số cầu</th><th class="p-2">Đầu đề</th><th class="p-2">Đuôi đề</th><th class="p-2">Tổng đề</th></tr></thead>
+          <tbody>${rows}</tbody></table></div>`;
     }
 
     function renderMultiSumView() {
@@ -3390,7 +3436,7 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
         $('multiSumComboBadge').textContent = 'BTĐ: —';
         $('multiSumCircuitBox').innerHTML = `<div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300">${BR.run.length < 6
           ? `Cần ít nhất 6 kỳ liên tiếp đủ 27 giải để dò cầu cộng tổng 3 ngày (hiện có ${BR.run.length}).`
-          : 'Chưa có tổ hợp nào mà cả Đầu, Đuôi và Tổng đề cùng có công thức ăn đúng 3 ngày liên tiếp (đã bỏ các công thức chạy dài hơn 3 ngày).'}</div>`;
+          : 'Chưa có tổ hợp nào mà cả Đầu, Đuôi và Tổng đề cùng có công thức ăn từ 3 đến 7 kỳ liên tiếp.'}</div>`;
         $('multiSumVerifyTableBody').innerHTML = '';
         $('circuitDate').textContent = '—';
         return;
