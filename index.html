@@ -66,7 +66,7 @@
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">XSMB Predictor Pro</h1>
             <span class="text-xs px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 font-medium">soketqua.vn</span>
-            <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium">v3.1 • tự tải KQ</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium">v3.2 • cầu 3 kỳ + cầu lô</span>
           </div>
           <p class="hidden sm:block text-xs text-slate-400">Dự đoán 2 số cuối Giải Đặc Biệt Miền Bắc bằng Tổ hợp Thống kê, Chuỗi Markov & Soi Cầu Ghép Giải</p>
         </div>
@@ -85,6 +85,9 @@
         </button>
         <button id="tabBtnVisual" data-tab="visual" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-amber-300 hover:text-white border border-amber-500/30 transition">
           Vẽ Cầu Vị Trí & Phôi ĐB
+        </button>
+        <button id="tabBtnLo" data-tab="lo" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-lime-300 hover:text-white border border-lime-500/40 transition">
+          Cầu Lô 3 Kỳ
         </button>
         <button id="tabBtnTail34" data-tab="tail34" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-fuchsia-300 hover:text-white border border-fuchsia-500/40 transition">
           Dò Cầu 3 & 4 Số Đuôi (3D/4D)
@@ -517,6 +520,82 @@
 
     </section>
 
+    <!-- TAB 1.6: CẦU LÔ VỊ TRÍ CHẠY ĐÚNG 3 KỲ -->
+    <section id="tabPanelLo" class="hidden space-y-6">
+      <div id="bridgeStatusLo" class="rounded-xl border border-slate-700 bg-slate-900/70 p-3 text-xs text-slate-300 leading-relaxed"></div>
+
+      <div class="bg-gradient-to-r from-slate-900 via-lime-950/30 to-slate-900 border border-lime-500/30 rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-lime-500/20 text-lime-300 border border-lime-500/40">Cầu Lô Vị Trí 2 Điểm • Ăn Đúng 3 Kỳ</span>
+              <h2 class="text-base sm:text-lg font-bold text-white">Soi Cầu Lô 3 Kỳ Trên 107 Chữ Số KQXS</h2>
+            </div>
+            <p class="text-xs text-slate-300 mt-1">Quét 5.671 cặp vị trí: 2 chữ số ghép lại (xuôi hoặc đảo) trùng 2 số cuối của <b>bất kỳ giải nào trong 27 giải</b> hôm sau là cầu lô ăn kỳ đó. Chỉ lấy cầu ăn <b>đúng 3 kỳ liên tiếp</b> gần nhất; cầu đã chạy từ 4 kỳ trở lên bị bỏ.</p>
+          </div>
+          <button id="btnCopyLoDan" class="px-3.5 py-2 rounded-xl bg-lime-500 hover:bg-lime-400 text-slate-950 font-bold text-xs transition shadow">
+            Copy Dàn Lô 10 Số
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5">
+            <span class="text-xs text-slate-400 block">Số cầu lô ăn đúng 3 kỳ</span>
+            <span id="loKpiCount" class="text-base font-extrabold text-lime-400 mt-1 block">—</span>
+          </div>
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5">
+            <span id="loKpiBtlTitle" class="text-xs text-slate-400 block">Bạch thủ lô</span>
+            <span id="loKpiBtl" class="text-base font-extrabold font-mono text-amber-400 mt-1 block">—</span>
+          </div>
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5">
+            <span class="text-xs text-slate-400 block">Song thủ lô (cặp nhiều cầu báo nhất)</span>
+            <span id="loKpiStl" class="text-base font-extrabold font-mono text-emerald-400 mt-1 block">—</span>
+          </div>
+          <div class="bg-slate-950/90 border border-lime-500/40 rounded-xl p-3.5">
+            <span class="text-xs text-lime-300 font-semibold block">Dàn lô 10 số hội tụ nhiều cầu nhất</span>
+            <span id="loKpiDan" class="text-sm font-black font-mono text-white mt-1 block tracking-wide">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-4 space-y-5">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white">Số Lô Hội Tụ Nhiều Cầu</h3>
+              <span class="text-[11px] text-slate-400">Xuôi 2 điểm, đảo 1 điểm</span>
+            </div>
+            <div id="loTopNumbersBox" class="space-y-1.5 max-h-96 overflow-y-auto pr-1"></div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white">Danh Sách Cầu Lô 3 Kỳ</h3>
+              <span class="text-[11px] text-slate-400">Nhấn để xem cầu</span>
+            </div>
+            <div id="loBridgeListBox" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-8 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-white">Bảng Vẽ Cầu Lô Qua Các Kỳ</h3>
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="selectLoBridge" class="text-xs text-slate-300 font-medium">Chọn cầu lô:</label>
+              <select id="selectLoBridge" class="bg-slate-950 border border-lime-500/50 rounded-xl px-3 py-2 text-xs text-lime-300 font-semibold max-w-full"></select>
+            </div>
+          </div>
+          <div id="loBridgeSummaryBar" class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs"></div>
+          <p class="text-[11px] text-slate-400">Khoanh đỏ: 2 vị trí tạo cầu ở kỳ (t) • Khoanh xanh: giải có lô về ở kỳ (t+1) • Cột cuối: kỳ mới nhất, dùng để báo lô kỳ tới</p>
+          <div class="overflow-x-auto pb-2">
+            <div id="loBoardWrapper" class="relative min-w-[920px] bg-white text-slate-900 rounded-xl border-2 border-slate-300 shadow-xl overflow-hidden">
+              <svg id="loBridgeSvg" class="absolute inset-0 w-full h-full pointer-events-none z-20"></svg>
+              <div id="loBoardColumns" class="grid divide-x divide-slate-300 relative z-10"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- TAB 1.8: 3-DIGIT & 4-DIGIT TAIL BRIDGES (3 CANG / 4 CANG CAC GIAI) -->
     <section id="tabPanelTail34" class="hidden space-y-6">
       <div id="bridgeStatusTail34" class="rounded-xl border border-slate-700 bg-slate-900/70 p-3 text-xs text-slate-300 leading-relaxed"></div>
@@ -577,7 +656,7 @@
             <span id="tail34KpiCount" class="text-base font-extrabold text-fuchsia-400 mt-1 block">—</span>
           </div>
           <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5">
-            <span class="text-xs text-slate-400 block">Chuỗi ăn thông dài nhất</span>
+            <span class="text-xs text-slate-400 block">Số kỳ ăn thông của cầu được chọn</span>
             <span id="tail34KpiStreak" class="text-base font-extrabold text-amber-400 mt-1 block">—</span>
           </div>
           <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5">
@@ -605,7 +684,7 @@
 
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
             <div class="flex items-center justify-between">
-              <h3 class="text-sm font-bold text-white">Bảng Xếp Hạng Top 12 Cầu 3/4 Số Mạnh Nhất</h3>
+              <h3 class="text-sm font-bold text-white">Bảng Xếp Hạng Top 12 Cầu 3/4 Số (Ăn Đúng 3 Kỳ)</h3>
               <span class="text-[11px] text-slate-400">Nhấn để đổi cầu</span>
             </div>
             <div id="tail34TopListBox" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
@@ -1738,20 +1817,57 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
       return { name: 'Bộ ' + x + y, list: [...new Set(ordered)] };
     }
 
-    // ---------------- Cầu vị trí: cặp (A,B) ghép lại = 2 số cuối ĐB hôm sau
-    function findPosBridges(drawsAll, minStreak, maxN) {
+    // ---------------- CHỌN CẦU THEO SỐ KỲ: chỉ lấy cầu chạy ĐÚNG 3 kỳ liên tiếp gần nhất.
+    // Cầu ăn từ 4 kỳ trở lên bị bỏ. Nếu chưa có cầu 3 kỳ thì tạm hiện cầu ngắn hơn (2 rồi 1 kỳ) và ghi rõ là YẾU.
+    const CAU_KY = 3;
+
+    // Lô = 2 số cuối của cả 27 giải. Trả về mảng 100 phần tử: số lần (nháy) mỗi lô về trong kỳ
+    function loCountsOf(d) {
+      const c = new Uint8Array(100);
+      PRIZE_SHAPE.forEach(([pz, cnt]) => { for (let i = 0; i < cnt; i++) c[Number(String(d[pz][i]).slice(-2))]++; });
+      return c;
+    }
+    function prizeShortLbl(pz, i) {
+      if (pz === 'DB') return 'ĐB';
+      return SHAPE_MAP_SHAPE[pz] > 1 ? `${pz}.${i + 1}` : pz;
+    }
+    const SHAPE_MAP_SHAPE = {};
+    PRIZE_SHAPE.forEach(([pz, cnt]) => { SHAPE_MAP_SHAPE[pz] = cnt; });
+    // Các giải của kỳ d có 2 số cuối là xy hoặc yx
+    function loHitsOf(d, x, y) {
+      const want = new Set([x * 10 + y, y * 10 + x]);
+      const out = [];
+      PRIZE_SHAPE.forEach(([pz, cnt]) => {
+        for (let i = 0; i < cnt; i++) {
+          const v = String(d[pz][i]).slice(-2);
+          if (want.has(Number(v))) out.push({ pz, idx: i, lbl: prizeShortLbl(pz, i), full: String(d[pz][i]), lo: v });
+        }
+      });
+      return out;
+    }
+
+    // ---------------- Cầu vị trí: cặp (A,B) ghép lại = 2 số cuối ĐB hôm sau (target 'de')
+    // hoặc = 2 số cuối của bất kỳ giải nào trong 27 giải hôm sau (target 'lo' = cầu lô)
+    // opts.maxStreak: bỏ cầu ăn liên tiếp nhiều hơn số kỳ này
+    function findPosBridges(drawsAll, minStreak, maxN, opts) {
+      const o = opts || {};
+      const maxStreak = o.maxStreak || Infinity;
+      const isLo = o.target === 'lo';
       const draws = trailingRun(drawsAll);
       const n = draws.length;
       const out = [];
       if (n < minStreak + 1) return { draws, list: out, count: 0 };
       const vec = draws.map(dayVec);
       const de = draws.map(d => Number(deOf(d)));
+      const lo = isLo ? draws.map(loCountsOf) : null;
       for (let A = 0; A < NPOS - 1; A++) {
         for (let B = A + 1; B < NPOS; B++) {
-          const hit = k => { const x = vec[k][A], y = vec[k][B], d = de[k + 1]; return x * 10 + y === d || y * 10 + x === d; };
+          const hit = isLo
+            ? k => { const x = vec[k][A], y = vec[k][B], L = lo[k + 1]; return L[x * 10 + y] > 0 || L[y * 10 + x] > 0; }
+            : k => { const x = vec[k][A], y = vec[k][B], d = de[k + 1]; return x * 10 + y === d || y * 10 + x === d; };
           let s = 0;
-          for (let k = n - 2; k >= 0; k--) { if (hit(k)) s++; else break; }
-          if (s < minStreak) continue;
+          for (let k = n - 2; k >= 0; k--) { if (hit(k)) { s++; if (s > maxStreak) break; } else break; }
+          if (s < minStreak || s > maxStreak) continue;
           let total = 0;
           for (let k = 0; k < n - 1; k++) if (hit(k)) total++;
           out.push({ A, B, s, total, a: vec[n - 1][A], b: vec[n - 1][B] });
@@ -1761,9 +1877,19 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
       return { draws, list: maxN ? out.slice(0, maxN) : out, count: out.length };
     }
 
+    // Ưu tiên cầu ăn đúng 3 kỳ; chưa có thì tạm lấy cầu 2 kỳ, rồi 1 kỳ (đánh dấu yếu). Không bao giờ lấy cầu > 3 kỳ.
+    function pickPosBridges(drawsAll, target, maxN) {
+      for (let s = CAU_KY; s >= 1; s--) {
+        const r = findPosBridges(drawsAll, s, maxN, { maxStreak: s, target });
+        if (r.list.length) return { draws: r.draws, list: r.list, count: s === CAU_KY ? r.count : 0, level: s, weak: s < CAU_KY };
+      }
+      return { draws: trailingRun(drawsAll), list: [], count: 0, level: 0, weak: false };
+    }
+
     // ---------------- Cầu cộng tổng nhiều vị trí, nhiều ngày
     // lags: [1,2,3] hoặc [1,3]; K = số kỳ phải "ăn thông" liên tiếp tính đến kỳ mới nhất
-    function findSumFormulas(drawsAll, lags, K) {
+    // exact = true: bỏ công thức còn ăn cả kỳ thứ K+1 (tức là chạy dài hơn K kỳ)
+    function findSumFormulas(drawsAll, lags, K, exact) {
       const draws = trailingRun(drawsAll);
       const n = draws.length;
       const maxLag = Math.max(...lags);
@@ -1771,6 +1897,15 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
       if (K < 1 || n - maxLag < K) return res;
       res.K = K;
       const vec = draws.map(dayVec);
+      const tPrev = n - K - 1;                 // kỳ ngay trước chuỗi K kỳ
+      const canCheckPrev = exact && tPrev - maxLag >= 0;
+      const prevTarget = {};
+      if (canCheckPrev) {
+        const dePrev = deOf(draws[tPrev]);
+        prevTarget.dau = Number(dePrev[0]); prevTarget.duoi = Number(dePrev[1]); prevTarget.tong = (prevTarget.dau + prevTarget.duoi) % 10;
+      }
+      const runsLonger = (ps, tg) => canCheckPrev &&
+        ps.reduce((acc, p, i) => acc + vec[tPrev - lags[i]][p], 0) % 10 === prevTarget[tg];
       const ts = []; for (let t = n - K; t < n; t++) ts.push(t);
       const y = { dau: [], duoi: [], tong: [] };
       ts.forEach(t => {
@@ -1795,7 +1930,7 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
               let key = '';
               for (let j = 0; j < K; j++) key += ((yy[j] - C[0][p1][j] - C[1][p2][j]) % 10 + 20) % 10;
               const hit = map3.get(key);
-              if (hit) hit.forEach(p3 => res[tg].push({ ps: [p1, p2, p3], pred: predOf([p1, p2, p3]) }));
+              if (hit) hit.forEach(p3 => { const ps = [p1, p2, p3]; if (!runsLonger(ps, tg)) res[tg].push({ ps, pred: predOf(ps) }); });
             }
           }
         } else {
@@ -1804,7 +1939,7 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
             for (let p2 = same ? p1 : 0; p2 < NPOS; p2++) {
               let ok = true;
               for (let j = 0; j < K; j++) if ((C[0][p1][j] + C[1][p2][j]) % 10 !== yy[j]) { ok = false; break; }
-              if (ok) res[tg].push({ ps: [p1, p2], pred: predOf([p1, p2]) });
+              if (ok && !runsLonger([p1, p2], tg)) res[tg].push({ ps: [p1, p2], pred: predOf([p1, p2]) });
             }
           }
         }
@@ -1819,11 +1954,13 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
       const draws = trailingRun(drawsAll);
       const n = draws.length;
       const out = { combos: [], kpi: null, n };
-      const K3 = Math.min(5, n - 3), K2 = Math.min(4, n - 3);
-      if (K2 < 2) return out;
-      const F3 = K3 >= 2 ? findSumFormulas(draws, [1, 2, 3], K3) : { dau: [], duoi: [], tong: [], K: 0 };
-      const F11 = n - 1 >= 5 ? findSumFormulas(draws, [1, 1], 5) : { dau: [], duoi: [], tong: [], K: 0 };
-      const F2 = findSumFormulas(draws, [1, 3], K2);
+      // Chỉ lấy công thức ăn ĐÚNG 3 ngày liên tiếp gần nhất (bỏ công thức chạy dài hơn)
+      const K = CAU_KY, K3 = K, K2 = K;
+      const EMPTY = { dau: [], duoi: [], tong: [], K: 0 };
+      if (n - 3 < K) return out;
+      const F3 = findSumFormulas(draws, [1, 2, 3], K, true);
+      const F11 = findSumFormulas(draws, [1, 1], K, true);
+      const F2 = n - 3 >= K ? findSumFormulas(draws, [1, 3], K, true) : EMPTY;
       const pool = tg => [
         ...F3[tg].map(f => ({ ...f, lags: [1, 2, 3], K: F3.K })),
         ...F11[tg].map(f => ({ ...f, lags: [1, 1], K: F11.K })),
@@ -1877,7 +2014,8 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
 
     // ---------------- Phôi ĐB: lấy 1 chữ số ĐB của ngày cách L1 ngày + 1 chữ số ĐB của ngày cách L2 ngày
     // ghép lại (đảo thứ tự cũng được) = 2 số cuối ĐB của ngày đang xét. recsAll: mảng kỳ tăng dần, mỗi kỳ có date và DB[0]
-    function findDbBridges(recsAll, maxLag, minStreak, maxN) {
+    function findDbBridges(recsAll, maxLag, minStreak, maxN, maxStreak) {
+      const maxS = maxStreak || Infinity;
       const run = trailingRun(recsAll);
       const n = run.length;
       const out = [];
@@ -1895,8 +2033,8 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
             return x * 10 + y === de[t] || y * 10 + x === de[t];
           };
           let s = 0;
-          for (let t = n - 1; t >= 0; t--) { if (hit(t)) s++; else break; }
-          if (s < minStreak) continue;
+          for (let t = n - 1; t >= 0; t--) { if (hit(t)) { s++; if (s > maxS) break; } else break; }
+          if (s < minStreak || s > maxS) continue;
           let total = 0, trials = 0;
           for (let t = Math.max(c1.L, c2.L); t < n; t++) { trials++; if (hit(t)) total++; }
           out.push({ L1: c1.L, i1: c1.i, L2: c2.L, i2: c2.i, s, total, trials, a: db[n - c1.L][c1.i], b: db[n - c2.L][c2.i] });
@@ -2161,6 +2299,7 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
       const nav = ok ? `<div class="flex flex-wrap gap-2 pt-1.5">
           <button data-goto="multisum" class="goto-btn px-2.5 py-1 rounded-lg bg-emerald-600/80 hover:bg-emerald-500 text-white text-[11px] font-semibold">Xem Siêu Cầu Cộng Tổng</button>
           <button data-goto="visual" class="goto-btn px-2.5 py-1 rounded-lg bg-amber-500/80 hover:bg-amber-400 text-slate-950 text-[11px] font-semibold">Xem Cầu Vị Trí & Phôi</button>
+          <button data-goto="lo" class="goto-btn px-2.5 py-1 rounded-lg bg-lime-500/80 hover:bg-lime-400 text-slate-950 text-[11px] font-semibold">Xem Cầu Lô 3 Kỳ</button>
           <button data-goto="tail34" class="goto-btn px-2.5 py-1 rounded-lg bg-fuchsia-500/80 hover:bg-fuchsia-400 text-slate-950 text-[11px] font-semibold">Xem Cầu 3 & 4 Số Đuôi</button>
           <button data-goto="predict" class="goto-btn px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-100 text-[11px] font-semibold">Xem Dự Đoán</button>
         </div>` : '';
@@ -2175,7 +2314,7 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
     }
 
     function bridgeCountText() {
-      return `${BR.posWeak ? 'chỉ có cầu vị trí yếu (ăn 1 kỳ)' : (BR.pos.count || 0) + ' cầu vị trí'}, ${BR.ms.combos.length} tổ hợp cộng tổng, ${BR.phoi.list.length} phôi ĐB${BR.phoiWeak ? ' (yếu, ăn 1 kỳ)' : ''}`;
+      return `${BR.posWeak ? 'chưa có cầu đề vị trí 3 kỳ' : (BR.pos.count || 0) + ' cầu đề vị trí 3 kỳ'}, ${BR.lo.weak ? 'chưa có cầu lô 3 kỳ' : (BR.lo.count || 0) + ' cầu lô 3 kỳ'}, ${BR.ms.combos.length} tổ hợp cộng tổng, ${BR.phoi.list.length} phôi ĐB${BR.phoiWeak ? ' (yếu, chưa đủ 3 kỳ)' : ''}`;
     }
 
     function handleParse() {
@@ -2615,7 +2754,7 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
     function findTail34Bridges(drawsAll, k, scope, orderMode, maxN) {
       const draws = trailingRun(drawsAll);
       const n = draws.length;
-      if (n < 2) return { draws, list: [], count: 0, maxStreak: 0, weak: false, consensus: [] };
+      if (n < 2) return { draws, list: [], count: 0, maxStreak: 0, weak: false, consensus: [], k, scope, orderMode };
       const vec = draws.map(dayVec);
       const dayTails = draws.map(d => extractDayTails(d, k, scope));
       const exactMaps = dayTails.map(list => {
@@ -2715,41 +2854,36 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
         }
       }
 
+      // Chỉ giữ cầu ăn ĐÚNG 3 kỳ liên tiếp; cầu ăn từ 4 kỳ trở lên bị bỏ.
+      // Chưa có cầu 3 kỳ thì tạm lấy cầu 2 kỳ, rồi 1 kỳ (ghi rõ là yếu).
       const strong = [];
-      const weakList = [];
+      const byLevel = { 1: [], 2: [] };
       for (let idx = 0; idx < candList.length; idx++) {
         const ps = candList[idx];
         let s = 0;
         for (let t = n - 2; t >= 0; t--) {
-          if (hitsAt(t, ps)) s++;
+          if (hitsAt(t, ps)) { s++; if (s > CAU_KY) break; }
           else break;
         }
-        if (s >= 2) {
-          let total = s;
-          let dbHits = 0;
-          for (let t = n - 2; t >= n - 1 - s; t--) {
-            const h = hitsAt(t, ps);
-            if (h && h.some(x => x.pz === 'DB')) dbHits++;
-          }
-          for (let t = n - 2 - s; t >= 0; t--) if (hitsAt(t, ps)) total++;
-          strong.push({ ps, s, total, dbHits });
-        } else if (s === 1 && weakList.length < 60) {
-          let total = 1;
-          for (let t = n - 3; t >= 0; t--) if (hitsAt(t, ps)) total++;
-          const hLast = hitsAt(n - 2, ps);
-          const dbHits = hLast && hLast.some(x => x.pz === 'DB') ? 1 : 0;
-          weakList.push({ ps, s: 1, total, dbHits });
+        if (s < 1 || s > CAU_KY) continue;
+        if (s < CAU_KY && byLevel[s].length >= 60) continue;
+        let total = s;
+        let dbHits = 0;
+        for (let t = n - 2; t >= n - 1 - s; t--) {
+          const h = hitsAt(t, ps);
+          if (h && h.some(x => x.pz === 'DB')) dbHits++;
         }
+        for (let t = n - 2 - s; t >= 0; t--) if (hitsAt(t, ps)) total++;
+        (s === CAU_KY ? strong : byLevel[s]).push({ ps, s, total, dbHits });
       }
 
       const useWeak = strong.length === 0;
-      const pool = useWeak ? weakList : strong;
+      const pool = !useWeak ? strong : (byLevel[2].length ? byLevel[2] : byLevel[1]);
       pool.sort((a, b) => b.s - a.s || b.dbHits - a.dbHits || b.total - a.total || a.ps[0] - b.ps[0]);
 
-      // Tính độ hội tụ cụm số dự đoán cho kỳ tiếp theo
+      // Tính độ hội tụ cụm số dự đoán cho kỳ tiếp theo (mọi cầu trong pool đều cùng số kỳ)
       const maxS = pool.length ? pool[0].s : 0;
-      const topFilter = pool.filter(x => x.s >= Math.max(2, maxS - 1));
-      const clusterPool = topFilter.length ? topFilter : pool;
+      const clusterPool = pool;
       const clusterVotes = new Map();
       clusterPool.forEach(item => {
         const digits = item.ps.map(p => vec[n - 1][p]);
@@ -2800,30 +2934,49 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
       };
     }
 
+    // Hội tụ cầu lô: mỗi cầu báo 2 số (xuôi ab và đảo ba). Đọc xuôi (vị trí trước → sau) được 2 điểm, đọc đảo 1 điểm.
+    function buildLoVotes(lo) {
+      const score = new Array(100).fill(0), bridges = new Array(100).fill(0), direct = new Array(100).fill(0);
+      lo.list.forEach(b => {
+        const ab = b.a * 10 + b.b, ba = b.b * 10 + b.a;
+        score[ab] += 2; bridges[ab]++; direct[ab]++;
+        if (ba !== ab) { score[ba] += 1; bridges[ba]++; }
+      });
+      const ranked = [];
+      for (let v = 0; v < 100; v++) if (bridges[v]) ranked.push({ num: String(v).padStart(2, '0'), score: score[v], bridges: bridges[v], direct: direct[v] });
+      ranked.sort((p, q) => q.score - p.score || q.bridges - p.bridges || p.num.localeCompare(q.num));
+      // Song thủ lô: cặp xuôi/đảo có nhiều cầu báo nhất
+      const pairCnt = new Map();
+      lo.list.forEach(b => { const k = Math.min(b.a, b.b) + '' + Math.max(b.a, b.b); pairCnt.set(k, (pairCnt.get(k) || 0) + 1); });
+      const pairs = [...pairCnt.entries()].map(([k, c]) => ({ x: Number(k[0]), y: Number(k[1]), c }))
+        .sort((p, q) => q.c - p.c || (p.x * 10 + p.y) - (q.x * 10 + q.y));
+      return { ranked, pairs };
+    }
+
     // ======================================================================
     // TÍNH TOÁN
     // ======================================================================
     function computeCaches() {
       const run = trailingRun(fullDraws);
-      let pos = findPosBridges(fullDraws, 2, 10);
-      let posWeak = false;
-      if (!pos.list.length) {          // không có cầu nào ăn thông >= 2 kỳ → lấy vài cầu trúng kỳ gần nhất, ghi rõ là yếu
-        const w = findPosBridges(fullDraws, 1, 5);
-        if (w.list.length) { pos = { draws: w.draws, list: w.list, count: 0 }; posWeak = true; }
-      }
+      // Cầu đề vị trí: chỉ cầu ăn đúng 3 kỳ (chưa có thì tạm hiện cầu ngắn hơn, ghi rõ YẾU)
+      const pos = pickPosBridges(fullDraws, 'de', 10);
+      const posWeak = pos.weak;
+      // Cầu lô vị trí: cặp vị trí ghép ra lô về ở bất kỳ giải nào hôm sau, ăn đúng 3 kỳ
+      const lo = pickPosBridges(fullDraws, 'lo', 0);
+      lo.votes = buildLoVotes(lo);
       const ms = buildMultiSum(fullDraws);
       const flat = buildFlat(run);
-      let phoiRaw = findDbBridges(ALL_DAYS, 21, 2, 4);
-      let phoiWeak = false;
-      if (!phoiRaw.list.length) {
-        const w = findDbBridges(ALL_DAYS, 21, 1, 0);
-        if (w.list.length) {
-          w.list.sort((p, q) => q.total - p.total || q.trials - p.trials || (p.L1 + p.L2) - (q.L1 + q.L2));
-          phoiRaw = { run: w.run, list: w.list.slice(0, 4), count: 0 };
-          phoiWeak = true;
-        }
+      // Phôi ĐB: ưu tiên phôi ăn đúng 3 kỳ; chưa có thì 2 kỳ, rồi 1 kỳ (yếu). Không lấy phôi > 3 kỳ.
+      let phoiRaw = null, phoiWeak = false;
+      for (let lv = CAU_KY; lv >= 1 && !phoiRaw; lv--) {
+        const w = findDbBridges(ALL_DAYS, 21, lv, 0, lv);
+        if (!w.list.length) continue;
+        if (lv === 1) w.list.sort((p, q) => q.total - p.total || q.trials - p.trials || (p.L1 + p.L2) - (q.L1 + q.L2));
+        phoiRaw = { run: w.run, list: w.list.slice(0, 4), count: lv === CAU_KY ? w.count : 0 };
+        phoiWeak = lv < CAU_KY;
       }
-      BR = { run, pos, posWeak, ms, flat, phoi: phoiRaw, phoiWeak, phoiPresets: phoiRaw.list.map((b, k) => buildPhoiPreset(phoiRaw.run, b, k)) };
+      if (!phoiRaw) phoiRaw = findDbBridges(ALL_DAYS, 21, CAU_KY, 4, CAU_KY);
+      BR = { run, pos, posWeak, lo, ms, flat, phoi: phoiRaw, phoiWeak, phoiPresets: phoiRaw.list.map((b, k) => buildPhoiPreset(phoiRaw.run, b, k)) };
     }
 
     // Lý do không có cầu: chuỗi ngày bị ngắt hay đơn giản là không tìm được cặp nào
@@ -2878,8 +3031,8 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
         boLabel: bo.name.toUpperCase(), boNumbers: bo.list.join(','),
         stdLabel: x === y ? `${x}${y}` : `${x}${y}, ${y}${x}`,
         grid, rowLabels: ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'], colHeaders, paths,
-        note: (b.s === 1 ? 'Chưa có phôi nào ăn thông từ 2 kỳ liên tiếp; đây chỉ là các phôi trúng kỳ gần nhất nên độ tin cậy rất thấp. ' : '') + `Ghép chữ số thứ ${b.i1 + 1} của ĐB cách ${b.L1} ngày với chữ số thứ ${b.i2 + 1} của ĐB cách ${b.L2} ngày thành 2 số cuối ĐB (đảo thứ tự cũng tính). Ăn ${b.s} kỳ liên tiếp gần nhất; trên ${b.trials} kỳ kiểm tra được ${b.total} kỳ trúng.`,
-        label: `Phôi ${k + 1}${b.s === 1 ? ' [YẾU]' : ''} (${shortDM(nextDate)} • ăn ${b.s} kỳ • ĐB cách ${b.L1} ngày [số ${b.i1 + 1}] + ĐB cách ${b.L2} ngày [số ${b.i2 + 1}]): Chạm ${x === y ? x : x + '/' + y} • ${bo.name} • STĐ ${x === y ? '' + x + y : '' + x + y + ', ' + y + x}`
+        note: (b.s < CAU_KY ? `Chưa có phôi nào ăn đúng ${CAU_KY} kỳ liên tiếp; đây là phôi mới ăn ${b.s} kỳ nên độ tin cậy rất thấp. ` : '') + `Ghép chữ số thứ ${b.i1 + 1} của ĐB cách ${b.L1} ngày với chữ số thứ ${b.i2 + 1} của ĐB cách ${b.L2} ngày thành 2 số cuối ĐB (đảo thứ tự cũng tính). Ăn ${b.s} kỳ liên tiếp gần nhất; trên ${b.trials} kỳ kiểm tra được ${b.total} kỳ trúng.`,
+        label: `Phôi ${k + 1}${b.s < CAU_KY ? ' [YẾU]' : ''} (${shortDM(nextDate)} • ăn ${b.s} kỳ • ĐB cách ${b.L1} ngày [số ${b.i1 + 1}] + ĐB cách ${b.L2} ngày [số ${b.i2 + 1}]): Chạm ${x === y ? x : x + '/' + y} • ${bo.name} • STĐ ${x === y ? '' + x + y : '' + x + y + ', ' + y + x}`
       };
     }
 
@@ -2904,22 +3057,23 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
         if (n < 8) html += ` <span class="text-amber-300">Dữ liệu còn ít (${n} kỳ) nên số cầu "ăn thông" tìm được chủ yếu là trùng hợp.</span>`;
       }
       html += '<div class="mt-1 text-slate-400">Xổ số là ngẫu nhiên: cầu "ăn thông" trên vài ngày dữ liệu hầu hết chỉ là trùng hợp thống kê (dò càng nhiều vị trí càng dễ gặp), không đảm bảo kỳ sau trúng. Dùng để tham khảo, không nên coi là căn cứ đặt cược.</div>';
-      ['bridgeStatusMulti', 'bridgeStatusVisual', 'bridgeStatusTail34'].forEach(id => { const el = $(id); if (el) el.innerHTML = html; });
+      ['bridgeStatusMulti', 'bridgeStatusVisual', 'bridgeStatusLo', 'bridgeStatusTail34'].forEach(id => { const el = $(id); if (el) el.innerHTML = html; });
     }
 
     // ======================================================================
     // DANH SÁCH CHỌN (select) THEO KẾT QUẢ DÒ CẦU
     // ======================================================================
     function posBridgeLabel(b, k) {
-      return `Cầu ${k + 1}${b.s === 1 ? ' [YẾU]' : ''}: ${POS_META[b.A].lbl} + ${POS_META[b.B].lbl} (Ăn ${b.s} kỳ → ${b.a}${b.b}) ⇒ Báo ${pairStd(b.a, b.b)}`;
+      return `Cầu ${k + 1}${b.s < CAU_KY ? ' [YẾU]' : ''}: ${POS_META[b.A].lbl} + ${POS_META[b.B].lbl} (Ăn ${b.s} kỳ → ${b.a}${b.b}) ⇒ Báo ${pairStd(b.a, b.b)}`;
     }
 
     function populateBridgeSelects() {
+      populateLoSelect();
       // cầu vị trí
       let html = BR.pos.list.map((b, k) => `<option value="${k}">${esc(posBridgeLabel(b, k))}</option>`).join('');
       const sb = sampleBridge();
       if (sb) html += `<option value="sample">${esc(sb.label)}</option>`;
-      if (!html) html = '<option value="none">Chưa có cặp vị trí nào ăn thông từ 2 kỳ liên tiếp</option>';
+      if (!html) html = '<option value="none">Chưa có cặp vị trí nào ăn đúng 3 kỳ liên tiếp</option>';
       $('selectPosBridge').innerHTML = html;
 
       // phôi ĐB
@@ -2935,7 +3089,9 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
         $('selectMultiSumCombo').innerHTML = combos.map((c, i) =>
           `<option value="${i}">${esc(c.name)}: Đầu ${c.a} + Đuôi ${c.b} = BTĐ ${c.btd} (STĐ ${c.std.replace(' - ', '-')})</option>`).join('');
       } else {
-        $('selectMultiSumCombo').innerHTML = '<option value="none">Chưa đủ dữ liệu (cần ít nhất 5 kỳ liên tiếp đủ 27 giải)</option>';
+        $('selectMultiSumCombo').innerHTML = BR.run.length < 6
+          ? '<option value="none">Chưa đủ dữ liệu (cần ít nhất 6 kỳ liên tiếp đủ 27 giải)</option>'
+          : '<option value="none">Chưa có tổ hợp nào mà Đầu, Đuôi và Tổng cùng có cầu ăn đúng 3 ngày</option>';
       }
 
       // pascal
@@ -2955,22 +3111,32 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
     // ======================================================================
     let curPos = null;
 
-    function digitSpans(slot, pz, idx, str, idA, idB, big) {
+    function digitSpans(slot, pz, idx, str, idA, idB, big, pre) {
+      const P = pre || 'd';
       return String(str).split('').map((ch, c) => {
         const pid = `${pz}-${idx}-${c}`;
         const circle = (pid === idA || pid === idB);
         const size = big ? 'w-5 h-7 sm:w-6 sm:h-7' : 'w-4 h-5 sm:w-5 sm:h-6';
-        return `<span id="d${slot}_${pid}" class="inline-flex items-center justify-center ${size} rounded-full font-mono ${
+        return `<span id="${P}${slot}_${pid}" class="inline-flex items-center justify-center ${size} rounded-full font-mono ${
           circle ? 'bg-red-100 text-red-700 font-extrabold ring-2 ring-red-600 relative z-20' : ''}">${ch}</span>`;
       }).join('');
     }
 
-    function dayColumnHtml(d, slot, idA, idB) {
-      const cell = (pz, i) => `<div>${digitSpans(slot, pz, i, d[pz][i], idA, idB, false)}</div>`;
+    // opts.pre: tiền tố id (mặc định 'd'); opts.lo: true = bảng cầu lô, opts.loHits: Set các giải "pz-i" về lô cần tô xanh
+    function dayColumnHtml(d, slot, idA, idB, opts) {
+      const o = opts || {};
+      const P = o.pre || 'd';
+      const hitSet = o.loHits || new Set();
+      const cellCls = (pz, i) => hitSet.has(`${pz}-${i}`) ? 'inline-block rounded-full px-1 ring-2 ring-emerald-600 bg-emerald-50' : 'inline-block px-1';
+      const cell = (pz, i) => o.lo
+        ? `<div><span id="${P}${slot}_P_${pz}-${i}" class="${cellCls(pz, i)}">${digitSpans(slot, pz, i, d[pz][i], idA, idB, false, P)}</span></div>`
+        : `<div>${digitSpans(slot, pz, i, d[pz][i], idA, idB, false)}</div>`;
+      const one = (pz) => o.lo ? cell(pz, 0) : digitSpans(slot, pz, 0, d[pz][0], idA, idB, false);
       const lbl = (t) => `<td class="py-1 text-[11px] font-semibold text-slate-600 border-r border-slate-200 w-12">${t}</td>`;
       const GRID = { 2: 'grid grid-cols-2', 3: 'grid grid-cols-3', 4: 'grid grid-cols-4' };
       const rowOf = (pz, from, to, cols) => `<div class="${GRID[cols]}">${Array.from({ length: to - from }, (_, k) => cell(pz, from + k)).join('')}</div>`;
-      const ring = slot > 0 ? 'ring-2 ring-red-600 bg-red-50' : '';
+      const ring = o.lo ? (hitSet.has('DB-0') ? 'ring-2 ring-emerald-600 bg-emerald-50' : '') : (slot > 0 ? 'ring-2 ring-red-600 bg-red-50' : '');
+      const dbId = o.lo ? `${P}${slot}_P_DB-0` : `d${slot}_DB_TARGET`;
       return `
         <div class="text-xs select-none">
           <div class="bg-amber-50/90 border-b border-slate-300 px-3 py-2 font-bold text-red-800 underline">
@@ -2978,9 +3144,9 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
           </div>
           <table class="w-full border-collapse text-center"><tbody>
             <tr class="border-b border-slate-200">${lbl('G.ĐB')}
-              <td class="py-1.5"><span id="d${slot}_DB_TARGET" class="inline-flex items-center px-3 py-0.5 rounded-full ${ring}">
-                <span class="text-red-600 font-extrabold text-lg tracking-wider font-mono">${digitSpans(slot, 'DB', 0, d.DB[0], idA, idB, true)}</span></span></td></tr>
-            <tr class="border-b border-slate-200 bg-slate-50/50">${lbl('G.1')}<td class="py-1 font-bold text-sm">${digitSpans(slot, 'G1', 0, d.G1[0], idA, idB, false)}</td></tr>
+              <td class="py-1.5"><span id="${dbId}" class="inline-flex items-center px-3 py-0.5 rounded-full ${ring}">
+                <span class="text-red-600 font-extrabold text-lg tracking-wider font-mono">${digitSpans(slot, 'DB', 0, d.DB[0], idA, idB, true, P)}</span></span></td></tr>
+            <tr class="border-b border-slate-200 bg-slate-50/50">${lbl('G.1')}<td class="py-1 font-bold text-sm">${one('G1')}</td></tr>
             <tr class="border-b border-slate-200">${lbl('G.2')}<td class="py-1 font-bold text-sm">${rowOf('G2', 0, 2, 2)}</td></tr>
             <tr class="border-b border-slate-200 bg-slate-50/50">${lbl('G.3')}<td class="py-1 font-bold text-sm space-y-1">${rowOf('G3', 0, 3, 3)}${rowOf('G3', 3, 6, 3)}</td></tr>
             <tr class="border-b border-slate-200">${lbl('G.4')}<td class="py-1 font-bold text-sm">${rowOf('G4', 0, 4, 4)}</td></tr>
@@ -3026,7 +3192,7 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
           <span class="font-bold text-amber-400 block">Cầu: ${esc(POS_META[b.A].name)} ghép ${esc(POS_META[b.B].name)}</span>
           <span class="text-slate-300 block">${esc(parts.join(' • '))}</span>
           <span class="text-slate-500 block">Trên toàn bộ ${run.length - 1} cặp ngày liên tiếp có ${b.total} cặp trúng${b.note ? ' • ' + esc(b.note) : ''}</span>
-          ${b.s === 1 ? '<span class="text-amber-300 block">⚠ Chưa có cầu nào ăn thông từ 2 kỳ liên tiếp; đây chỉ là cầu trúng kỳ gần nhất nên độ tin cậy rất thấp.</span>' : ''}
+          ${!b.sample && b.s < CAU_KY ? `<span class="text-amber-300 block">⚠ Chưa có cầu đề nào ăn đúng ${CAU_KY} kỳ liên tiếp; đây là cầu mới ăn ${b.s} kỳ nên độ tin cậy rất thấp.</span>` : ''}
         </div>
         <div class="flex items-center gap-2">
           <span class="px-3 py-1.5 rounded-xl bg-red-600 text-white font-mono font-extrabold text-sm shadow">STĐ: ${pairStd(a, bb)}</span>
@@ -3203,7 +3369,7 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
         set('kpiNguThuTitle', 'Ngũ Thủ Đề Hội Tụ Đỉnh Cao');
         return;
       }
-      const cntStr = a => `${a[0]} cầu ${k.K3} ngày + ${a[1]} cầu ${k.K2} ngày`;
+      const cntStr = a => `${a[0] + a[1]} cầu ăn đúng ${k.K3} ngày`;
       const topStr = (arr, name) => arr.length ? arr.map(x => `${name} ${x.d} (${x.c} cầu)`).join(' • ') : '—';
       set('kpiDauTitle', `Hội tụ Đầu Đề (${cntStr(k.cnt.dau)})`);
       set('kpiDuoiTitle', `Hội tụ Đuôi Đề (${cntStr(k.cnt.duoi)})`);
@@ -3222,7 +3388,9 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
       renderMultiKpi();
       if (!ms.combos.length) {
         $('multiSumComboBadge').textContent = 'BTĐ: —';
-        $('multiSumCircuitBox').innerHTML = `<div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300">Cần ít nhất 5 kỳ liên tiếp đủ 27 giải để dò cầu cộng tổng (hiện có ${BR.run.length}).</div>`;
+        $('multiSumCircuitBox').innerHTML = `<div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300">${BR.run.length < 6
+          ? `Cần ít nhất 6 kỳ liên tiếp đủ 27 giải để dò cầu cộng tổng 3 ngày (hiện có ${BR.run.length}).`
+          : 'Chưa có tổ hợp nào mà cả Đầu, Đuôi và Tổng đề cùng có công thức ăn đúng 3 ngày liên tiếp (đã bỏ các công thức chạy dài hơn 3 ngày).'}</div>`;
         $('multiSumVerifyTableBody').innerHTML = '';
         $('circuitDate').textContent = '—';
         return;
@@ -3442,7 +3610,7 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
       } else {
         selEl.innerHTML = res.list.map((b, idx) => {
           const posStr = b.ps.map(p => POS_META[p].lbl).join(' + ');
-          const tag = b.s === 1 ? ' [Trúng kỳ gần nhất]' : ` [Ăn thông ${b.s} kỳ]`;
+          const tag = b.s < CAU_KY ? ` [YẾU • mới ăn ${b.s} kỳ]` : ` [Ăn đúng ${b.s} kỳ]`;
           return `<option value="${idx}">Cầu #${idx + 1}${tag}: ${posStr} ⇒ ${b.direct} (${b.perms.length} số)</option>`;
         }).join('');
         selEl.value = String(Math.min(prevIdx, res.list.length - 1));
@@ -3462,10 +3630,10 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
       const nextDate = run.length ? addDaysDMY(run[run.length - 1].date, 1) : '—';
 
       $('tail34KpiCount').textContent = res.weak
-        ? `0 cầu ≥2 kỳ (hiện ${res.list.length} cầu 1 kỳ)`
-        : `${res.count.toLocaleString('vi-VN')} cầu ăn thông ≥2 kỳ`;
+        ? `0 cầu 3 kỳ (tạm hiện ${res.list.length} cầu ${res.maxStreak} kỳ)`
+        : `${res.count.toLocaleString('vi-VN')} cầu ăn đúng ${CAU_KY} kỳ`;
       $('tail34KpiStreak').textContent = res.maxStreak > 0
-        ? `Ăn thông ${res.maxStreak} kỳ liên tiếp`
+        ? `Ăn đúng ${res.maxStreak} kỳ (bỏ cầu > ${CAU_KY} kỳ)`
         : '—';
       $('tail34KpiConsensus').textContent = res.consensus.length
         ? res.consensus.slice(0, 3).map(c => `${c.direct} (${c.count} cầu)`).join(' • ')
@@ -3764,12 +3932,159 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
     }
 
     // ======================================================================
+    // CẦU LÔ 3 KỲ (vị trí 2 điểm → lô về ở bất kỳ giải nào trong 27 giải hôm sau)
+    // ======================================================================
+    let curLo = null;
+
+    function loBridgeLabel(b, k) {
+      const n = BR.lo.draws.length;
+      return `Cầu lô ${k + 1}${b.s < CAU_KY ? ' [YẾU]' : ''}: ${POS_META[b.A].lbl} + ${POS_META[b.B].lbl} (ăn ${b.s} kỳ, tổng ${b.total}/${n - 1} kỳ) ⇒ Lô ${pairStd(b.a, b.b)}`;
+    }
+
+    function populateLoSelect() {
+      const lo = BR.lo, sel = $('selectLoBridge');
+      if (!sel) return;
+      const prev = sel.value;
+      const list = lo.list.slice(0, 40);
+      sel.innerHTML = list.length
+        ? list.map((b, k) => `<option value="${k}">${esc(loBridgeLabel(b, k))}</option>`).join('')
+        : '<option value="none">Chưa có cầu lô nào ăn đúng 3 kỳ liên tiếp</option>';
+      if (list.length && prev !== 'none' && Number(prev) < list.length) sel.value = prev;
+    }
+
+    function renderLoKpis() {
+      const lo = BR.lo, v = lo.votes || { ranked: [], pairs: [] };
+      const run = lo.draws;
+      const next = run.length ? addDaysDMY(run[run.length - 1].date, 1) : '';
+      $('loKpiCount').textContent = lo.weak
+        ? `0 cầu 3 kỳ (tạm hiện ${lo.list.length} cầu ${lo.level} kỳ)`
+        : `${(lo.count || 0).toLocaleString('vi-VN')} cầu${next ? ' • báo cho ' + shortDM(next) : ''}`;
+      $('loKpiBtlTitle').textContent = next ? `Bạch thủ lô ${shortDM(next)}` : 'Bạch thủ lô';
+      $('loKpiBtl').textContent = v.ranked.length ? `${v.ranked[0].num} (${v.ranked[0].bridges} cầu)` : '—';
+      $('loKpiStl').textContent = v.pairs.length
+        ? `${pairStd(v.pairs[0].x, v.pairs[0].y)} (${v.pairs[0].c} cầu)`
+        : '—';
+      $('loKpiDan').textContent = v.ranked.length ? v.ranked.slice(0, 10).map(x => x.num).join(' ') : '—';
+
+      const maxScore = v.ranked.length ? v.ranked[0].score : 1;
+      $('loTopNumbersBox').innerHTML = v.ranked.length
+        ? v.ranked.slice(0, 20).map((x, i) => `
+          <div class="flex items-center gap-2 text-xs">
+            <span class="w-6 text-right text-slate-500">${i + 1}</span>
+            <span class="w-9 px-1.5 py-0.5 rounded font-mono font-bold text-center ${i < 10 ? 'bg-lime-500 text-slate-950' : 'bg-slate-800 text-slate-200'}">${x.num}</span>
+            <div class="flex-1 h-2 rounded bg-slate-800 overflow-hidden"><div class="h-2 bg-lime-500/70" style="width:${Math.max(4, Math.round(x.score / maxScore * 100))}%"></div></div>
+            <span class="w-24 text-right text-slate-400">${x.bridges} cầu (${x.direct} xuôi)</span>
+          </div>`).join('')
+        : '<div class="text-xs text-slate-400">Chưa có cầu lô nào ăn đúng 3 kỳ.</div>';
+
+      const n = run.length;
+      $('loBridgeListBox').innerHTML = lo.list.slice(0, 40).map((b, k) => `
+        <button type="button" data-lo-idx="${k}" class="lo-pick w-full text-left p-2.5 rounded-xl bg-slate-950 border ${String(k) === $('selectLoBridge').value ? 'border-lime-500/70' : 'border-slate-800 hover:border-lime-500/40'} transition">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-[11px] text-lime-300 font-bold">#${k + 1} ${POS_META[b.A].lbl} + ${POS_META[b.B].lbl}</span>
+            <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono font-bold text-xs">${pairStd(b.a, b.b)}</span>
+          </div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Ăn <strong class="text-emerald-400">${b.s} kỳ</strong> liên tiếp • Tổng trúng ${b.total}/${n - 1} kỳ</div>
+        </button>`).join('') || '<div class="text-xs text-slate-400">—</div>';
+      document.querySelectorAll('#loBridgeListBox .lo-pick').forEach(btn => {
+        btn.addEventListener('click', () => {
+          $('selectLoBridge').value = btn.getAttribute('data-lo-idx');
+          renderLoView();
+        });
+      });
+    }
+
+    function renderLoBoard() {
+      const lo = BR.lo;
+      const sel = $('selectLoBridge').value;
+      const bar = $('loBridgeSummaryBar'), colsEl = $('loBoardColumns'), svg = $('loBridgeSvg');
+      const b = sel !== 'none' ? lo.list[Number(sel)] : null;
+      curLo = null;
+      if (!b) {
+        const run = lo.draws;
+        bar.innerHTML = `<span class="text-slate-300">${esc(gapNote(run, fullDraws) || (run.length < CAU_KY + 1
+          ? `Cần ít nhất ${CAU_KY + 1} kỳ liên tiếp đủ 27 giải để dò cầu lô 3 kỳ (hiện có ${run.length}).`
+          : `Đã dò 5.671 cặp vị trí trong ${run.length} kỳ nhưng chưa có cầu lô nào ăn đúng 3 kỳ liên tiếp.`))} Nhập thêm kỳ mới (đủ 27 giải) rồi xem lại.</span>`;
+        colsEl.innerHTML = ''; svg.innerHTML = '';
+        return;
+      }
+      const run = lo.draws;
+      const endIdx = run.length - 1;
+      const cols = Math.min(b.s + 1, 4);
+      const days = run.slice(endIdx - cols + 1, endIdx + 1);
+      const idA = POS_META[b.A].id, idB = POS_META[b.B].id;
+      const parts = [];
+      const hitsPerCol = days.map(() => []);
+      for (let k = 0; k < cols - 1; k++) {
+        const vk = dayVec(days[k]);
+        const x = vk[b.A], y = vk[b.B];
+        const hits = loHitsOf(days[k + 1], x, y);
+        hitsPerCol[k + 1] = hits;
+        parts.push(`${shortDM(days[k].date)}: ${x}${y} → ${shortDM(days[k + 1].date)} về lô ${hits.map(h => `${h.lo} (${h.lbl})`).join(', ')}`);
+      }
+      const last = days[cols - 1];
+      const vl = dayVec(last);
+      const a = vl[b.A], bb = vl[b.B];
+      const nextDate = addDaysDMY(last.date, 1);
+      parts.push(`${shortDM(last.date)}: ${a}${bb} → báo lô ${shortDM(nextDate)}: ${pairStd(a, bb)}`);
+      bar.innerHTML = `
+        <div class="space-y-0.5">
+          <span class="font-bold text-lime-400 block">Cầu lô: ${esc(POS_META[b.A].name)} ghép ${esc(POS_META[b.B].name)}</span>
+          <span class="text-slate-300 block">${esc(parts.join(' • '))}</span>
+          <span class="text-slate-500 block">Ăn ${b.s} kỳ liên tiếp gần nhất • Trên toàn bộ ${run.length - 1} cặp ngày liên tiếp có ${b.total} cặp trúng lô</span>
+          ${b.s < CAU_KY ? `<span class="text-amber-300 block">⚠ Chưa có cầu lô nào ăn đúng ${CAU_KY} kỳ; đây là cầu mới ăn ${b.s} kỳ nên độ tin cậy rất thấp.</span>` : ''}
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="px-3 py-1.5 rounded-xl bg-lime-600 text-white font-mono font-extrabold text-sm shadow">Lô ${shortDM(nextDate)}: ${pairStd(a, bb)}</span>
+        </div>`;
+
+      colsEl.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+      $('loBoardWrapper').style.minWidth = (cols * 380) + 'px';
+      colsEl.innerHTML = days.map((d, slot) => dayColumnHtml(d, slot, idA, idB, {
+        pre: 'lo', lo: true, loHits: new Set(hitsPerCol[slot].map(h => `${h.pz}-${h.idx}`))
+      })).join('');
+      curLo = { idA, idB, cols, hitsPerCol };
+      requestAnimationFrame(drawLoBridgeLines);
+    }
+
+    function drawLoBridgeLines() {
+      const wrapper = $('loBoardWrapper'), svg = $('loBridgeSvg');
+      if (!wrapper || !svg) return;
+      if (!curLo) { svg.innerHTML = ''; return; }
+      const wRect = wrapper.getBoundingClientRect();
+      svg.setAttribute('viewBox', `0 0 ${wRect.width} ${wRect.height}`);
+      let html = '';
+      for (let slot = 0; slot < curLo.cols; slot++) {
+        const pA = getCenterRel($(`lo${slot}_${curLo.idA}`), wRect);
+        const pB = getCenterRel($(`lo${slot}_${curLo.idB}`), wRect);
+        const lastCol = slot === curLo.cols - 1;
+        if (pA && pB) {
+          html += `<line x1="${pA.x}" y1="${pA.y}" x2="${pB.x}" y2="${pB.y}" stroke="#dc2626" stroke-width="2.6" stroke-linecap="round"${lastCol ? ' stroke-dasharray="5,3"' : ''} />`;
+        }
+        if (!lastCol && pB) {
+          const h = (curLo.hitsPerCol[slot + 1] || [])[0];
+          const pT = h ? getCenterRel($(`lo${slot + 1}_P_${h.pz}-${h.idx}`), wRect) : null;
+          if (pT) html += `<line x1="${pB.x}" y1="${pB.y}" x2="${pT.x}" y2="${pT.y}" stroke="#16a34a" stroke-width="2.4" stroke-linecap="round" />`;
+        }
+      }
+      svg.innerHTML = html;
+    }
+
+    function renderLoView() {
+      if (!BR || !BR.lo) return;
+      if (!$('selectLoBridge').options.length) populateLoSelect();
+      renderLoKpis();
+      renderLoBoard();
+    }
+
+    // ======================================================================
     // ĐIỀU PHỐI: TAB + LÀM MỚI TOÀN BỘ KHI DỮ LIỆU ĐỔI
     // ======================================================================
     function renderTab(tabName) {
       if (tabName === 'multisum') { renderMultiSumView(); renderPascalPyramid(); evaluateCustomFormula(); }
       if (tabName === 'visual') { renderPosBridgeBoard(); renderMatrixBridgeBoard(); }
       if (tabName === 'tail34') { computeAndRenderTail34(true); }
+      if (tabName === 'lo') { renderLoView(); }
       if (tabName === 'xien') { renderXienModule(); }
       if (tabName === 'stats' && latestPredictionResult) renderCharts(latestPredictionResult);
       if (tabName === 'backtest') runWalkForwardBacktest();
@@ -3780,7 +4095,7 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
       currentTab = tabName;
       saveUiPref('tab', tabName);
       const panels = {
-        predict: $('tabPanelPredict'), multisum: $('tabPanelMultiSum'), visual: $('tabPanelVisual'), tail34: $('tabPanelTail34'), xien: $('tabPanelXien'),
+        predict: $('tabPanelPredict'), multisum: $('tabPanelMultiSum'), visual: $('tabPanelVisual'), lo: $('tabPanelLo'), tail34: $('tabPanelTail34'), xien: $('tabPanelXien'),
         stats: $('tabPanelStats'), backtest: $('tabPanelBacktest'), data: $('tabPanelData'), code: $('tabPanelCode')
       };
       Object.keys(panels).forEach(k => panels[k].classList.toggle('hidden', k !== tabName));
@@ -3892,9 +4207,16 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
           drawPosBridgeLines();
           drawMatrixBridgeCurves();
         }
+        if (!$('tabPanelLo').classList.contains('hidden')) drawLoBridgeLines();
       });
       $('selectMultiSumCombo').addEventListener('change', renderMultiSumView);
       $('selectPascalMode').addEventListener('change', renderPascalPyramid);
+      $('selectLoBridge').addEventListener('change', renderLoView);
+      $('btnCopyLoDan').addEventListener('click', () => {
+        const v = BR && BR.lo && BR.lo.votes;
+        if (!v || !v.ranked.length) { showToast('Chưa có cầu lô 3 kỳ để lấy dàn.'); return; }
+        copyTextToClipboard(v.ranked.slice(0, 10).map(x => x.num).join(', '), 'Dàn lô 10 số');
+      });
 
       // Sự kiện tab Dò Cầu 3 & 4 Số Đuôi
       $('selectTail34Len').addEventListener('change', () => computeAndRenderTail34(false));
@@ -3920,7 +4242,7 @@ print("Dàn Đề 20 số:", result["dan_20"])</pre>
       computeAndRenderTail34(false);
       initXienModule();
       // Mở lại đúng tab đang xem lần trước; lần đầu vào tab Dự đoán
-      const TAB_NAMES = ['predict', 'multisum', 'visual', 'tail34', 'xien', 'stats', 'backtest', 'data', 'code'];
+      const TAB_NAMES = ['predict', 'multisum', 'visual', 'lo', 'tail34', 'xien', 'stats', 'backtest', 'data', 'code'];
       switchTab(TAB_NAMES.includes(uiPrefs.tab) ? uiPrefs.tab : 'predict');
       setSyncStatus(missingDrawCount() > 0
         ? `Sổ đang có kết quả đến ${lastDateStr()}, còn thiếu ${missingDrawCount()} kỳ. Bấm "Tải kết quả mới nhất" để bổ sung.`
